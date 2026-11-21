@@ -7,6 +7,13 @@
 
 const REPO = 'suenot/vasya';
 const API = `https://api.github.com/repos/${REPO}/releases`;
+const APP_CHANGELOG = 'https://raw.githubusercontent.com/suenot/vasyaapp/master/CHANGELOG.md';
+
+interface AppChangelogEntry {
+  version: string;
+  date: string;
+  body: string;
+}
 
 export interface ReleaseAsset {
   name: string;
@@ -51,6 +58,24 @@ async function fetchReleases(): Promise<ReleaseInfo[] | null> {
 
 export async function getReleases(): Promise<ReleaseInfo[] | null> {
   return fetchReleases();
+}
+
+/** Read versioned notes from the app repository, including source-only versions. */
+export async function getAppChangelog(): Promise<AppChangelogEntry[]> {
+  try {
+    const res = await fetch(APP_CHANGELOG, { signal: AbortSignal.timeout(8_000) });
+    if (!res.ok) throw new Error(`GitHub changelog ${res.status}`);
+    const markdown = (await res.text()).replace(/\r\n/g, '\n');
+    return markdown.split(/^## /m).flatMap((section) => {
+      const [heading, ...lines] = section.split('\n');
+      const version = heading.match(/^\[(\d+\.\d+\.\d+)\] - (\d{4}-\d{2}-\d{2})$/);
+      const body = lines.join('\n').trim();
+      return version && body ? [{ version: version[1], date: version[2], body }] : [];
+    });
+  } catch (error) {
+    console.warn('[changelog] GitHub changelog fetch failed:', (error as Error).message);
+    return [];
+  }
 }
 
 /** Newest non-draft release (GitHub returns them newest-first). */

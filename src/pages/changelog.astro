@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import changelogRaw from '../data/changelog.json';
-import { getReleases, mdToHtml } from '../lib/releases';
+import { getAppChangelog, getReleases, mdToHtml } from '../lib/releases';
 import '../styles/changelog.css';
 
 interface ChangelogEntry {
@@ -17,15 +17,22 @@ interface ChangelogEntry {
   };
 }
 
-// Source of truth: GitHub Releases (build-time). Falls back to the bundled
-// changelog.json if GitHub is unreachable.
-const releases = await getReleases();
-const changelog: ChangelogEntry[] =
-  releases && releases.length
-    ? releases
-        .filter((r) => r.body && r.body.trim())
-        .map((r) => ({ version: r.version, date: r.date, tag: r.tag, html: mdToHtml(r.body) }))
-    : (changelogRaw as ChangelogEntry[]);
+const [releases, appChangelog] = await Promise.all([getReleases(), getAppChangelog()]);
+const published = (releases ?? [])
+  .filter((release) => release.body.trim())
+  .map(({ version, date, tag, body }) => ({ version, date, tag, html: mdToHtml(body) }));
+const history = published.length ? published : (changelogRaw as ChangelogEntry[]);
+const versions = new Set(history.map(({ version }) => version));
+const changelog: ChangelogEntry[] = [
+  ...history,
+  ...appChangelog.filter(({ version }) => !versions.has(version))
+    .map(({ version, date, body }) => ({
+      version,
+      date,
+      tag: releases?.find((release) => release.version === version)?.tag ?? null,
+      html: mdToHtml(body),
+    })),
+].sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }));
 ---
 
 <BaseLayout title="Changelog - Vasyapp">
