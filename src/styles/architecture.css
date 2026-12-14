@@ -61,7 +61,31 @@
 .archNode.core { border-color: #3d6a9c; background: linear-gradient(180deg, #1b2b3d, var(--bg-secondary)); }
 .archNode.planned { border-style: dashed; opacity: 0.65; }
 .archNode.planned em { background: #263649; color: var(--text-tertiary); }
+.archNode.beta em { background: rgba(51, 144, 236, 0.18); color: var(--accent-hover); }
 .archNode.live em { background: rgba(79, 174, 78, 0.2); color: #6fd06e; }
+
+/* What the channels give the reader */
+.archPointsTitle {
+  margin: 4rem 0 1.5rem;
+  text-align: center;
+  font-size: 1.5rem;
+  color: var(--text-primary);
+}
+.archPoints {
+  max-width: 900px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.archPoint {
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--bg-secondary);
+  border: 1px solid #263649;
+}
+.archPoint b { display: block; margin-bottom: 8px; color: var(--text-primary); font-size: 1.05rem; }
+.archPoint p { margin: 0; color: var(--text-secondary); font-size: 0.95rem; line-height: 1.55; }
 
 /* Links between layers */
 .archLink {
@@ -95,6 +119,7 @@
   .arch { padding: 70px 0; }
   .archClients { grid-template-columns: repeat(2, 1fr); }
   .archChannels { grid-template-columns: 1fr; }
+  .archPoints { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: no-preference) {

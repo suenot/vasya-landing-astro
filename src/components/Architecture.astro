@@ -9,8 +9,13 @@ const clients = [
 ];
 const channels = [
   { name: 'Telegram', badge: 'archLive', live: true },
-  { name: 'WhatsApp', badge: 'archPlanned' },
-  { name: 'archEmail', badge: 'archPlanned', tr: true },
+  { name: 'WhatsApp', badge: 'archBeta', beta: true },
+  { name: 'archEmail', badge: 'archBeta', beta: true, tr: true },
+];
+const points = [
+  { title: 'archPointWaTitle', text: 'archPointWaText' },
+  { title: 'archPointTrTitle', text: 'archPointTrText' },
+  { title: 'archPointMcpTitle', text: 'archPointMcpText' },
 ];
 ---
 <section id="architecture" class="arch">
@@ -55,12 +60,22 @@ const channels = [
       <p class="archLabel" data-t="archLayerChannels">{t.archLayerChannels}</p>
       <div class="archRow archChannels" style="--layer:3">
         {channels.map((c) => (
-          <div class={`archNode ${c.live ? 'live' : 'planned'}`}>
+          <div class={`archNode ${c.live ? 'live' : c.beta ? 'beta' : 'planned'}`}>
             <b data-t={c.tr ? c.name : undefined}>{c.tr ? t[c.name] : c.name}</b>
             <em data-t={c.badge}>{t[c.badge]}</em>
           </div>
         ))}
       </div>
+    </div>
+
+    <h3 class="archPointsTitle" data-t="archPointsTitle">{t.archPointsTitle}</h3>
+    <div class="archPoints">
+      {points.map((p) => (
+        <div class="archPoint">
+          <b data-t={p.title}>{t[p.title]}</b>
+          <p data-t={p.text}>{t[p.text]}</p>
+        </div>
+      ))}
     </div>
   </div>
 </section>
