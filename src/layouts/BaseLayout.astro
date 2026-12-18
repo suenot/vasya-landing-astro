@@ -21,7 +21,7 @@ interface Props {
 
 const { 
 	title, 
-	description = "The Telegram Client for Deep Focus", 
+	description = "Telegram, WhatsApp and Email in one quiet app. Accounts on one rail, folders for Work and Home, voice messages as text. Free and open source.", 
 	showDownloadInNav = false,
 	translationsOverride
 } = Astro.props;
@@ -181,7 +181,7 @@ const ogImageURL = new URL('/og.png', Astro.site);
 					<Image src={logoSvg} alt="Vasyapp Logo" width={48} height={48} style="margin-bottom: 1rem;" />
 					<p data-t="footerText">{t.footerText}</p>
 					<div class="footerLinks">
-						<a href="https://github.com/suenot/vasya" target="_blank" rel="noopener noreferrer" data-t="github">{t.github}</a>
+						<a href="https://github.com/suenot/vasyaapp" target="_blank" rel="noopener noreferrer" data-t="github">{t.github}</a>
 						<a href="/changelog">Changelog</a>
 						<a href="/privacy" data-t="privacy">{t.privacy}</a>
 						<a href="/terms" data-t="terms">{t.terms}</a>

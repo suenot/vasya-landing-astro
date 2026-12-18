@@ -1,7 +1,8 @@
 /**
  * Interactive product demo. Takes over the static `.appMockup` markup (which
  * stays as the no-JS / first-paint version) and makes it behave like the app:
- * switch chats, filter, send a message and get a reply, and try bulk leave
+ * switch accounts on the rail (each has its own chats), open a folder, switch
+ * chats, filter, send a message and get a reply, and try bulk leave
  * (select channels, confirm, watch them go one by one). Mock data only, no
  * network. Texts follow <html lang> (en/ru).
  */
@@ -27,15 +28,15 @@ const m = (out: boolean, text: string, time: string): Msg => ({ out, text, time 
 
 const CHATS: Chat[] = [
   {
-    id: 'artem', kind: 'user', title: { en: 'Artem (Project Lead)', ru: 'Артём (Project Lead)' }, letter: 'A', time: '10:30', unread: 2, star: true, story: true,
+    id: 'artem', kind: 'user', title: { en: 'Artem (Project Lead)', ru: 'Артем (Project Lead)' }, letter: 'A', time: '10:30', unread: 2, star: true, story: true,
     msgs: { en: [], ru: [] },
     replies: { en: ['Sounds good!', 'Let me check and get back to you.', '👍'], ru: ['Отлично!', 'Сейчас проверю и отвечу.', '👍'] },
   },
   {
-    id: 'pavel', kind: 'user', title: { en: 'Pavel Durov', ru: 'Павел Дуров' }, letter: 'P', time: '12:04',
+    id: 'lena', kind: 'user', title: { en: 'Lena Petrova', ru: 'Лена Петрова' }, letter: 'L', time: '12:04',
     msgs: {
-      en: [m(false, 'The feature looks great!', '12:04'), m(true, 'Thanks! Local transcription ships next week.', '12:05')],
-      ru: [m(false, 'Фича выглядит отлично!', '12:04'), m(true, 'Спасибо! Локальная расшифровка выйдет на следующей неделе.', '12:05')],
+      en: [m(false, 'The feature looks great!', '12:04'), m(true, 'Thanks! I will send you the build tonight.', '12:05')],
+      ru: [m(false, 'Фича выглядит отлично!', '12:04'), m(true, 'Спасибо! Вечером пришлю сборку.', '12:05')],
     },
     replies: { en: ['Nice, keep going.', 'Send me the build.'], ru: ['Класс, продолжайте.', 'Пришли сборку.'] },
   },
@@ -66,9 +67,84 @@ const CHATS: Chat[] = [
   },
 ];
 
+const clone = (list: Chat[]): Chat[] => list.map((c) => ({ ...c, msgs: { en: [...c.msgs.en], ru: [...c.msgs.ru] } }));
+
+/** The other accounts on the rail. Invented people and places only. */
+const WA: Chat[] = [
+  {
+    id: 'mom', kind: 'user', title: { en: 'Mom', ru: 'Мама' }, letter: 'M', time: '13:20', unread: 1, star: true,
+    msgs: { en: [m(false, 'Are you coming on Sunday?', '13:20')], ru: [m(false, 'В воскресенье приедешь?', '13:20')] },
+    replies: { en: ['Great, I will bake a pie.', 'Call me when you leave.'], ru: ['Отлично, испеку пирог.', 'Позвони, как выедешь.'] },
+  },
+  {
+    id: 'family', kind: 'group', title: { en: 'Family', ru: 'Семья' }, letter: 'F', time: '12:47',
+    msgs: { en: [m(false, 'Photos from the weekend are in the album', '12:47')], ru: [m(false, 'Фото с выходных в альбоме', '12:47')] },
+    replies: { en: ['❤️'], ru: ['❤️'] },
+  },
+  {
+    id: 'house', kind: 'group', title: { en: 'Our building', ru: 'Наш дом' }, letter: 'B', time: '10:05', unread: 12,
+    msgs: { en: [m(false, 'No water tomorrow from 10 to 14', '10:05')], ru: [m(false, 'Завтра с 10 до 14 не будет воды', '10:05')] },
+    replies: { en: ['Thanks for the heads-up.'], ru: ['Спасибо, что предупредили.'] },
+  },
+  {
+    id: 'max', kind: 'user', title: { en: 'Max', ru: 'Макс' }, letter: 'M', time: '09:18',
+    msgs: { en: [m(false, 'Football on Thursday?', '09:18')], ru: [m(false, 'Футбол в четверг?', '09:18')] },
+    replies: { en: ['I am in.', 'Bring the ball.'], ru: ['Я в деле.', 'Мяч с тебя.'] },
+  },
+];
+
+const TGW: Chat[] = [
+  {
+    id: 'design', kind: 'group', title: { en: 'Design team', ru: 'Дизайн' }, letter: 'D', time: '12:30',
+    msgs: {
+      en: [m(false, 'New mockups for the settings page are ready', '12:30'), m(true, 'Looking now', '12:31')],
+      ru: [m(false, 'Новые макеты страницы настроек готовы', '12:30'), m(true, 'Смотрю', '12:31')],
+    },
+    replies: { en: ['Leave comments right in the file.'], ru: ['Комментарии пишите прямо в файле.'] },
+  },
+  {
+    id: 'oleg', kind: 'user', title: { en: 'Oleg (CTO)', ru: 'Олег (CTO)' }, letter: 'O', time: '11:15', star: true,
+    msgs: { en: [m(false, 'Can you review my PR before lunch?', '11:15')], ru: [m(false, 'Посмотришь мой PR до обеда?', '11:15')] },
+    replies: { en: ['Thanks!', 'Merging after your review.'], ru: ['Спасибо!', 'Волью после твоего ревью.'] },
+  },
+  {
+    id: 'standup', kind: 'group', title: { en: 'Daily standup', ru: 'Ежедневный созвон' }, letter: 'S', time: '10:00', unread: 2,
+    msgs: { en: [m(false, 'Call starts in 10 minutes', '10:00')], ru: [m(false, 'Созвон через 10 минут', '10:00')] },
+    replies: { en: ['Joining.'], ru: ['Подключаюсь.'] },
+  },
+  {
+    id: 'releases', kind: 'channel', title: { en: 'Release notes', ru: 'Релизы' }, letter: 'R', time: '09:40',
+    msgs: { en: [m(false, 'Version 2.4 is out', '09:40')], ru: [m(false, 'Вышла версия 2.4', '09:40')] },
+    replies: { en: [], ru: [] },
+  },
+];
+
+const MAIL: Chat[] = [
+  {
+    id: 'anna', kind: 'user', title: { en: 'Anna Smirnova', ru: 'Анна Смирнова' }, letter: 'A', time: '12:02', unread: 1,
+    msgs: { en: [m(false, 'Contract draft attached. Can we sign on Friday?', '12:02')], ru: [m(false, 'Черновик договора во вложении. Подпишем в пятницу?', '12:02')] },
+    replies: { en: ['Friday works.', 'Sending the signed copy.'], ru: ['Пятница подходит.', 'Отправляю подписанный экземпляр.'] },
+  },
+  {
+    id: 'team', kind: 'group', title: { en: 'Team (5 people)', ru: 'Команда (5 человек)' }, letter: 'T', time: '10:44',
+    msgs: { en: [m(false, 'Offsite agenda for next week', '10:44')], ru: [m(false, 'Повестка выезда на следующей неделе', '10:44')] },
+    replies: { en: ['Looks good.'], ru: ['Выглядит хорошо.'] },
+  },
+  {
+    id: 'hotel', kind: 'user', title: { en: 'Hotel booking', ru: 'Бронь отеля' }, letter: 'H', time: '09:31',
+    msgs: { en: [m(false, 'Your booking for 12 to 14 March is confirmed', '09:31')], ru: [m(false, 'Бронь на 12-14 марта подтверждена', '09:31')] },
+    replies: { en: [], ru: [] },
+  },
+];
+
+type AccId = 'tg' | 'wa' | 'tgw' | 'mail';
+const ACC_KIND: Record<AccId, 'telegram' | 'whatsapp' | 'email'> = { tg: 'telegram', wa: 'whatsapp', tgw: 'telegram', mail: 'email' };
+const freshStore = (): Record<AccId, Chat[]> => ({ tg: clone(CHATS), wa: clone(WA), tgw: clone(TGW), mail: clone(MAIL) });
+const firstChat = (list: Chat[]) => (list.find((c) => c.kind !== 'channel') ?? list[0])?.id ?? '';
+
 const T = {
-  en: { all: 'All', hint: 'Try it: open chats, type a message, or tap the checklist icon to leave channels in bulk.', select: 'Select chats', selected: (n: number) => `${n} selected`, allChannels: (n: number) => `All channels (${n})`, clear: 'Clear', leave: (n: number) => `Leave ${n}`, confirm: (n: number) => `Leave ${n} chats?`, confirmNote: 'You will leave all of them. This cannot be undone.', cancel: 'Cancel', running: (d: number, n: number) => `Leaving ${d} of ${n}`, done: (n: number) => `Left ${n} chats. Try the real app: it does this for your Telegram.`, restart: 'Restart demo', placeholder: 'Write a message...', empty: 'Nothing here', typing: 'typing…' },
-  ru: { all: 'Все', hint: 'Попробуйте: откройте чаты, напишите сообщение или нажмите на значок списка, чтобы выйти из каналов разом.', select: 'Выбрать чаты', selected: (n: number) => `Выбрано: ${n}`, allChannels: (n: number) => `Все каналы (${n})`, clear: 'Сбросить', leave: (n: number) => `Выйти из ${n}`, confirm: (n: number) => `Выйти из чатов: ${n}?`, confirmNote: 'Вы выйдете из всех. Отменить нельзя.', cancel: 'Отмена', running: (d: number, n: number) => `Выход: ${d} из ${n}`, done: (n: number) => `Вышли из чатов: ${n}. В настоящем приложении так же с вашим Telegram.`, restart: 'Заново', placeholder: 'Напишите сообщение...', empty: 'Здесь пусто', typing: 'печатает…' },
+  en: { all: 'All', hint: 'Try it: switch accounts on the left, open the Work folder, write a message, or tap the checklist icon to leave channels in bulk.', select: 'Select chats', selected: (n: number) => `${n} selected`, allChannels: (n: number) => `All channels (${n})`, clear: 'Clear', leave: (n: number) => `Leave ${n}`, confirm: (n: number) => `Leave ${n} chats?`, confirmNote: 'You will leave all of them. This cannot be undone.', cancel: 'Cancel', running: (d: number, n: number) => `Leaving ${d} of ${n}`, done: (n: number) => `Left ${n} chats. Try the real app: it does this for your Telegram.`, restart: 'Restart demo', placeholder: 'Write a message...', empty: 'Nothing here', typing: 'typing…' },
+  ru: { all: 'Все', hint: 'Попробуйте: переключите аккаунт слева, откройте папку Работа, напишите сообщение или нажмите на значок списка, чтобы выйти из каналов разом.', select: 'Выбрать чаты', selected: (n: number) => `Выбрано: ${n}`, allChannels: (n: number) => `Все каналы (${n})`, clear: 'Сбросить', leave: (n: number) => `Выйти из ${n}`, confirm: (n: number) => `Выйти из чатов: ${n}?`, confirmNote: 'Вы выйдете из всех. Отменить нельзя.', cancel: 'Отмена', running: (d: number, n: number) => `Выход: ${d} из ${n}`, done: (n: number) => `Вышли из чатов: ${n}. В настоящем приложении так же с вашим Telegram.`, restart: 'Заново', placeholder: 'Напишите сообщение...', empty: 'Здесь пусто', typing: 'печатает…' },
 } as const;
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -90,7 +166,9 @@ export function initDemo(): void {
   if (!list || !filters || !inner || !headerTitle || !inputInner || !actions || !msgList) return;
   const storyHtml = inner.innerHTML; // original voice-message story, translated by the page script
 
-  let chats = CHATS.map((c) => ({ ...c, msgs: { en: [...c.msgs.en], ru: [...c.msgs.ru] } }));
+  let store = freshStore();
+  let acc: AccId = 'tg';
+  let chats = store.tg;
   let openId = 'artem';
   let filter: 'all' | Kind | 'star' = 'all';
   let selecting = false;
@@ -102,7 +180,7 @@ export function initDemo(): void {
   const selectBtn = document.createElement('button');
   selectBtn.className = 'iconBtn demoSelectBtn';
   selectBtn.innerHTML = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>';
-  actions.insertBefore(selectBtn, actions.lastElementChild);
+  actions.appendChild(selectBtn);
 
   const bar = document.createElement('div');
   bar.className = 'demoBar';
@@ -184,7 +262,7 @@ export function initDemo(): void {
     }
     headerTitle!.textContent = c.title[lang()];
     if (headerStatus) {
-      const subs = c.kind === 'channel' ? (lang() === 'ru' ? 'канал' : 'channel') : c.kind === 'group' ? (lang() === 'ru' ? 'группа' : 'group') : lang() === 'ru' ? 'в сети' : 'online';
+      const subs = c.kind === 'channel' ? (lang() === 'ru' ? 'канал' : 'channel') : c.kind === 'group' ? (lang() === 'ru' ? 'группа' : 'group') : ACC_KIND[acc] === 'email' ? (lang() === 'ru' ? 'почта' : 'email') : lang() === 'ru' ? 'в сети' : 'online';
       headerStatus.textContent = subs;
     }
     inner!.innerHTML = (c.story ? storyHtml : '') + c.msgs[lang()].map(bubble).join('');
@@ -213,6 +291,48 @@ export function initDemo(): void {
     if (c) c.unread = 0;
     renderList();
     renderChat();
+  }
+
+  function renderRail() {
+    root!.querySelectorAll<HTMLElement>('.railAcc').forEach((b) => {
+      const on = b.dataset.acc === acc;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    root!.querySelectorAll<HTMLElement>('.railFolder').forEach((f) => {
+      const head = f.querySelector<HTMLElement>('.railFolderHead');
+      const inside = f.querySelector<HTMLElement>('.railAcc.active');
+      head?.classList.toggle('hasActive', !!inside && !f.classList.contains('open'));
+      if (head && inside) head.style.setProperty('--ring', getComputedStyle(inside).getPropertyValue('--ring'));
+    });
+  }
+
+  function switchAccount(id: AccId) {
+    if (busy || !(id in store)) return;
+    engage();
+    if (id !== acc) {
+      store[acc] = chats;
+      acc = id;
+      chats = store[id];
+      openId = firstChat(chats);
+      filter = 'all';
+      selecting = false;
+      picked.clear();
+      anchor = null;
+      selectBtn.classList.remove('active');
+      closeModal();
+    }
+    renderRail();
+    renderAll();
+    msgList!.scrollTop = msgList!.scrollHeight;
+  }
+
+  function toggleFolder(head: HTMLElement) {
+    const f = head.closest<HTMLElement>('.railFolder');
+    if (!f) return;
+    const open = f.classList.toggle('open');
+    head.setAttribute('aria-expanded', String(open));
+    renderRail();
   }
 
   function toggle(id: string, shift: boolean) {
@@ -302,8 +422,11 @@ export function initDemo(): void {
   }
 
   function restart() {
-    chats = CHATS.map((c) => ({ ...c, msgs: { en: [...c.msgs.en], ru: [...c.msgs.ru] } }));
+    store = freshStore();
+    acc = 'tg';
+    chats = store.tg;
     openId = 'artem';
+    renderRail();
     filter = 'all';
     closeModal();
     setSelecting(false);
@@ -329,6 +452,10 @@ export function initDemo(): void {
     const t = e.target as HTMLElement;
     if (activate(t, e.shiftKey)) return;
     if (t.closest('.demoSelectBtn')) return setSelecting(!selecting);
+    const accBtn = t.closest<HTMLElement>('.railAcc');
+    if (accBtn) return switchAccount(accBtn.dataset.acc as AccId);
+    const folderHead = t.closest<HTMLElement>('.railFolderHead');
+    if (folderHead) return toggleFolder(folderHead);
     const f = t.closest<HTMLElement>('.demoFilter');
     if (f) { engage(); filter = f.dataset.f as typeof filter; return renderAll(); }
     const row = t.closest<HTMLElement>('.demoChat');
@@ -348,6 +475,7 @@ export function initDemo(): void {
 
   // Keep the original markup on screen (story animation) until first use, but
   // upgrade the sidebar right away so it is interactive and has more chats.
+  renderRail();
   renderFilters();
   renderList();
   renderBar();

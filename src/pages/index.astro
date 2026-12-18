@@ -18,7 +18,7 @@ const t = translations.en;
 // if GitHub is unreachable we fall back to the pinned constants.
 const latest = await getLatest();
 const VERSION_NUM = latest?.version ?? APP_VERSION_NUM;
-const RELEASE = latest ? `https://github.com/suenot/vasya/releases/download/${latest.tag}` : RELEASE_URL;
+const RELEASE = latest ? `https://github.com/suenot/vasyaapp/releases/download/${latest.tag}` : RELEASE_URL;
 const ASSETS = latest?.assets ?? [];
 const dl = (re: RegExp, fallback: string) => pickAsset(ASSETS, re) ?? fallback;
 
@@ -82,9 +82,17 @@ const features = [
   { scene: 'modes', titleKey: 'featureModesTitle', descKey: 'featureModesDesc' },
   { scene: 'summaries', titleKey: 'featureSummariesTitle', descKey: 'featureSummariesDesc', comingSoon: true },
 ];
+
+// Small service marks for the hero rail (same shapes as the app's ServiceIcon).
+const ICON = {
+  telegram: '<svg viewBox="3 4 18 16" aria-hidden="true"><path fill="currentColor" d="M16.906 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>',
+  whatsapp: '<svg viewBox="4 4 16 16" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 5.4a6.6 6.6 0 0 0-5.68 9.96L5.4 18.6l3.33-.88A6.6 6.6 0 1 0 12 5.4z"/></svg>',
+  email: '<svg viewBox="5 6 14 12" aria-hidden="true"><rect x="6.2" y="7.8" width="11.6" height="8.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6.9 8.8 12 12.6l5.1-3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+
 ---
 
-<BaseLayout title="Vasyapp - The Telegram Client for Deep Focus" showDownloadInNav={true}>
+<BaseLayout title="Vasyapp - All your messengers in one quiet window" showDownloadInNav={true}>
     <script is:inline>
       // Hidden "before" states only exist when JS and motion are available.
       if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
@@ -106,24 +114,61 @@ const features = [
 
           <div class="mockupWrapper">
             <div class="appMockup">
-              <aside class="sidebar">
-                <div class="sidebarHeader">
-                  <div class="accSwitcher">
-                    <div class="circlesGroup">
-                      <div class="accCircle accActive" style="--index: 0" data-t="accS">{t.accS}</div>
-                      <div class="accCircle" style="--index: 1" data-t="accE">{t.accE}</div>
-                      <div class="accCircle" style="--index: 2" data-t="accN">{t.accN}</div>
-                      <div class="accCircle accAdd" style="--index: 3">+</div>
+              <nav class="rail" aria-label="Accounts">
+                <div class="railList">
+                  <button class="railAcc active" data-acc="tg" data-kind="telegram" aria-label="Telegram, personal">
+                    <span class="railFace" style="--c: #e17076">A</span>
+                    <span class="railBadge" set:html={ICON.telegram} />
+                  </button>
+                  <button class="railAcc" data-acc="wa" data-kind="whatsapp" aria-label="WhatsApp, personal">
+                    <span class="railFace" style="--c: #3fb37f">A</span>
+                    <span class="railBadge" set:html={ICON.whatsapp} />
+                  </button>
+                  <div class="railFolder">
+                    <button class="railFolderHead" aria-expanded="false" aria-label="Folder: Work">
+                      <span class="railFolderGrid">
+                        <span class="railMini" style="--c: #65aadd">N</span>
+                        <span class="railMini" style="--c: #4f7cff">N</span>
+                      </span>
+                      <span class="railFolderTitle" data-t="railWork">{t.railWork}</span>
+                    </button>
+                    <span class="railFolderCaption" data-t="railWork">{t.railWork}</span>
+                    <div class="railFolderBody">
+                      <div class="railFolderInner">
+                        <div class="railFolderList">
+                          <button class="railAcc" data-acc="tgw" data-kind="telegram" aria-label="Telegram, work">
+                            <span class="railFace" style="--c: #65aadd">N</span>
+                            <span class="railBadge" set:html={ICON.telegram} />
+                          </button>
+                          <button class="railAcc" data-acc="mail" data-kind="email" aria-label="Email, work">
+                            <span class="railFace" style="--c: #4f7cff">N</span>
+                            <span class="railBadge" set:html={ICON.email} />
+                          </button>
+                        </div>
+                      </div>
                     </div>
                   </div>
+                  <span class="railAdd" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" /></svg>
+                  </span>
+                </div>
+                <div class="railBottom" aria-hidden="true">
+                  <span class="railTool">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1" /></svg>
+                  </span>
+                  <span class="railTool">
+                    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
+                  </span>
+                </div>
+              </nav>
+
+              <aside class="sidebar">
+                <div class="sidebarHeader">
                   <div class="sidebarActions">
                     <div class="searchToggle" role="searchbox" aria-label="Search chats">
                       <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                       <span class="searchText" data-t="searchPlaceholder">{t.searchPlaceholder}</span>
                     </div>
-                    <button class="iconBtn" aria-label="Settings">
-                      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 00-2 2v.18a2 2 0 01-1 1.73l-.43.25a2 2 0 01-2 0l-.15-.08a2 2 0 00-2.73.73l-.22.38a2 2 0 00.73 2.73l.15.1a2 2 0 011 1.72v.51a2 2 0 01-1 1.74l-.15.09a2 2 0 00-.73 2.73l.22.38a2 2 0 002.73.73l.15-.08a2 2 0 012 0l.43.25a2 2 0 011 1.73V20a2 2 0 002 2h.44a2 2 0 002-2v-.18a2 2 0 011-1.73l.43-.25a2 2 0 012 0l.15.08a2 2 0 002.73-.73l.22-.39a2 2 0 00-.73-2.73l-.15-.08a2 2 0 01-1-1.74v-.5a2 2 0 011-1.74l.15-.09a2 2 0 00.73-2.73l-.22-.38a2 2 0 00-2.73-.73l-.15.08a2 2 0 01-2 0l-.43-.25a2 2 0 01-1-1.73V4a2 2 0 00-2-2z" /><circle cx="12" cy="12" r="3" /></svg>
-                    </button>
                   </div>
                 </div>
 
@@ -135,10 +180,10 @@ const features = [
 
                 <div class="chatList">
                   <div class="chatItem">
-                    <div class="chatAvatar">P</div>
+                    <div class="chatAvatar">L</div>
                     <div class="chatInfo">
                       <div class="chatInfoTop">
-                        <span class="chatTitle">Pavel Durov</span>
+                        <span class="chatTitle">Lena Petrova</span>
                         <span class="chatTime">12:04</span>
                       </div>
                       <div class="chatPreview">The feature looks great!</div>
@@ -299,7 +344,7 @@ const features = [
           </div>
 
           <a
-            href="https://github.com/suenot/vasya/releases"
+            href="https://github.com/suenot/vasyaapp/releases"
             target="_blank"
             rel="noopener noreferrer"
             class="allReleasesLink"

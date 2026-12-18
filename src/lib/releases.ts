@@ -5,7 +5,7 @@
 // site, so the version, download links, and changelog always track the repo's
 // real releases. Falls back to `constants.ts` if GitHub is unreachable.
 
-const REPO = 'suenot/vasya';
+const REPO = 'suenot/vasyaapp';
 const API = `https://api.github.com/repos/${REPO}/releases`;
 const APP_CHANGELOG = 'https://raw.githubusercontent.com/suenot/vasyaapp/master/CHANGELOG.md';
 
