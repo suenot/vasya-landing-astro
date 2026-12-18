@@ -44,6 +44,7 @@
 /* multi */
 .sc-multi .avatar { fill: #2b5278; }
 .sc-multi .avatarText { fill: #fff; font: 700 15px var(--font-family); }
+.sc-multi .badge { stroke: var(--bg-secondary); stroke-width: 2.5; }
 .sc-multi .ringSel { fill: none; stroke: var(--accent-color); stroke-width: 2.5; opacity: 0; }
 .sc-multi .ringSel.r0 { opacity: 1; }
 .sc-multi .chat { opacity: 0; }

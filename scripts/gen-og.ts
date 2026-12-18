@@ -9,7 +9,7 @@ async function generate() {
     const fontRegular = fs.readFileSync(path.join(fontPath, 'Inter-Regular.woff'));
 
     const title = 'Vasyapp';
-    const description = 'The Telegram Client for Deep Focus';
+    const description = 'All your messengers in one quiet window';
     const logoUrl = 'https://vasya.app/vasyapp.png';
 
     const svg = await satori(

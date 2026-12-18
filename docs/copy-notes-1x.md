@@ -1,0 +1,58 @@
+# Copy notes: site for app 1.x (2026-12-19)
+
+Why: the site still described the 0.x app ("The Telegram Client for Deep Focus", accounts in a row, v0.8.0 downloads)
+and promised two things the downloads do not do (notifications only from favorites, local Whisper by default).
+
+## Meanings (what the reader should take away)
+
+Chosen:
+- A. All your messengers in one window: Telegram, plus WhatsApp and Email in beta. Accounts sit on one rail and group into named folders (Work, Home). Main meaning, carries the hero.
+- B. Less noise, with real tools: mute, the Favorites tab, pin and archive, leave dozens of channels at once.
+- C. Voice messages as text: Deepgram with your own key; local Whisper only in a source build.
+- D. AI agents on your terms: Claude Code or Codex read, or read and reply; you pick accounts and key lifetime (1 hour to 7 days); never edit, delete or forward.
+- E. No middleman: the desktop app runs the messaging engine itself, sessions stay on the computer.
+- F. 32 interface languages, free, open source (goes to the download line, not the hero).
+
+Dropped:
+- Speed numbers: measured for the web app; the desktop keeps the older data path.
+- "ADHD-friendly": no feature backs it beyond B.
+- "Notifications only from favorites": not in the app.
+
+## Headline variants (meaning A, hint of B)
+
+1. All your messengers in one quiet window  <- winner
+2. All your chats. One calm window.
+3. Telegram, WhatsApp and Email in one window
+4. One window for every chat, none of the noise
+5. Every account on one rail
+6. Your messengers, sorted into Work and Home
+7. Chats without the noise
+8. Stop switching apps. Keep your focus.
+9. One inbox for Telegram, WhatsApp and Email
+10. The messenger for people who need to focus
+11. Every chat, every account, one quiet window
+12. A quiet messenger for many accounts
+
+ru: "Все мессенджеры в одном тихом окне" (also tried: "Все чаты в одном спокойном окне", "Telegram, WhatsApp и почта в одном окне", "Все аккаунты на одной панели", "Работа и дом по папкам, без шума").
+
+Why 1: it names the main promise (all messengers, one window) and the second one (quiet) in six words.
+3 and 9 are more concrete but put two beta services into the headline. 5 and 6 describe a UI detail, not the gain.
+8 and 10 promise focus without saying how.
+
+## Subtitle variants
+
+a. Telegram, WhatsApp and Email side by side. Accounts sit in a rail on the left and group into folders like Work and Home. Mute what is loud, read voice messages as text.
+b. Keep every account in a rail on the left, group them into folders, mute the noise. Voice messages arrive as text.
+c. Telegram today, WhatsApp and Email in beta. One rail for all your accounts, folders for Work and Home, voice messages you can read.
+
+Winner: a + c. It says what works now and what is beta, then the rail and folders, then the two noise tools.
+"Telegram today, WhatsApp and Email in beta. Every account sits on one rail, sorted into folders like Work and Home. Mute the loud chats and read voice messages as text."
+
+## Cards
+
+- Voice messages as text: Deepgram with your own key, or local Whisper in a source build (C).
+- Less noise: mute, Favorites tab, pin and archive, bulk leave (B). Replaces the false "only favorites notify".
+- Accounts on one rail: three messengers, folders by drag and drop (A).
+- No middleman: engine inside the desktop app (E). Replaces the false "local Whisper, data never leaves".
+- AI agents on your terms (D). Replaces "Agent-Native API", which said how it is built, not what you get.
+- Native app: Rust and Tauri, macOS, Windows, Linux, plus Android. "Maximum speed" cut as unmeasured.
