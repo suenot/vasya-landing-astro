@@ -91,3 +91,13 @@ meaning (accounts on the left) in five words. 4 and 10 are checklists again. 2 a
 On narrow screens the agent opens from the strip on the right edge, so "справа" stays true.
 
 en: "Try it: open any chat and the agent on the right drafts a reply. Switch accounts on the left."
+
+## Web card (0.2.1)
+
+The card said "Coming soon", but the web version works: the owner uses it. There is no hosted service; each person runs it on their own Mac (vasya-workspace `deploy/local`).
+
+Meanings, kept: (1) the web version works today; (2) nothing is hosted, it runs on your computer. Left to the guide: the install command and the prerequisites.
+
+Button variants: Run it yourself / Run locally / Install on your computer / Self-host / Setup guide / Open in your own browser / Deploy yourself / Run on your Mac / Local version / How to run it. Winner: "Run it yourself (macOS)", "Запустить у себя (macOS)": a verb that says what you do, and the platform in brackets like the other buttons ("Apple Silicon (.dmg)"). "Self-host" reads as jargon to someone who wants a messenger.
+
+Note variants: "There is no hosted service, the web version runs on your computer" / "Runs in your browser, you run the server yourself" / "Your server, any browser" / "We host nothing, everything runs on 127.0.0.1". Winner: "Opens in your browser and runs on your own computer. There is no hosted service." It says both meanings in plain words; 127.0.0.1 is for the guide.

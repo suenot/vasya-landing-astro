@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-19
+
+### Fixed
+- The Web card no longer says "Coming soon". The web version works today, but there is no hosted service, so the card now has "Run it yourself (macOS)", which opens the guide for running it on your own Mac, and a note that it runs on your computer.
+- The badge on the card for your system says "Рекомендуется" on the Russian page instead of the English "RECOMMENDED".
+
 ## [0.2.0] - 2026-12-19
 
 ### Changed
