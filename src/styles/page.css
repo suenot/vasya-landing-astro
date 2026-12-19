@@ -1105,11 +1105,16 @@
   box-shadow: 0 0 40px rgba(51, 144, 236, 0.1);
 }
 
-[data-os="mac"] [data-platform="mac"]::before,
-[data-os="windows"] [data-platform="windows"]::before,
-[data-os="linux"] [data-platform="linux"]::before,
-[data-os="android"] [data-platform="android"]::before {
-  content: 'RECOMMENDED';
+.recBadge {
+  display: none;
+}
+
+[data-os="mac"] [data-platform="mac"] .recBadge,
+[data-os="windows"] [data-platform="windows"] .recBadge,
+[data-os="linux"] [data-platform="linux"] .recBadge,
+[data-os="android"] [data-platform="android"] .recBadge {
+  display: block;
+  text-transform: uppercase;
   position: absolute;
   top: 0;
   left: 50%;
@@ -1453,4 +1458,13 @@
     padding: 4px 6px;
     font-size: 11px;
   }
+}
+/* Web card: a short note under the button (no hosted service) */
+.downloadNote {
+  margin: 14px 4px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  text-align: center;
+  text-wrap: balance;
 }

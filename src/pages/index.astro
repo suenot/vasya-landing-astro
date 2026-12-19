@@ -64,10 +64,14 @@ const downloads = [
     comingSoon: true,
   },
   {
+    // No hosted service: the web version runs on the visitor's own Mac (vasya-workspace deploy/local).
     id: 'web',
     scene: 'web',
     labelKey: 'downloadForWeb',
-    comingSoon: true,
+    noteKey: 'webNote',
+    variants: [
+      { labelKey: 'webSelfHost', ext: ' (macOS)', href: 'https://github.com/suenot/vasya-workspace/blob/main/deploy/local/README.md', guide: true },
+    ],
   }
 ];
 
@@ -371,6 +375,9 @@ const ICON = {
                 {dl.comingSoon && (
                   <div class="comingSoonBadge" data-t="comingSoon">{t.comingSoon}</div>
                 )}
+                {!dl.comingSoon && dl.id !== 'web' && (
+                  <div class="recBadge" data-t="recommendedForYou">{t.recommendedForYou}</div>
+                )}
                 <div class="downloadCardImage">
                   <Scene name={dl.scene} />
                 </div>
@@ -378,12 +385,22 @@ const ICON = {
                 {!dl.comingSoon && dl.variants && (
                   <div class="downloadVariants">
                     {dl.variants.map((v) => (
-                      <a href={v.href} class="downloadBtn">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
-                        <span data-t={v.labelKey}>{t[v.labelKey as keyof typeof t]}</span>{v.ext}
-                      </a>
+                      'guide' in v && v.guide ? (
+                        <a href={v.href} class="downloadBtn" target="_blank" rel="noopener noreferrer">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+                          <span data-t={v.labelKey}>{t[v.labelKey as keyof typeof t]}</span>{v.ext}
+                        </a>
+                      ) : (
+                        <a href={v.href} class="downloadBtn">
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+                          <span data-t={v.labelKey}>{t[v.labelKey as keyof typeof t]}</span>{v.ext}
+                        </a>
+                      )
                     ))}
                   </div>
+                )}
+                {'noteKey' in dl && dl.noteKey && (
+                  <p class="downloadNote" data-t={dl.noteKey}>{t[dl.noteKey as keyof typeof t]}</p>
                 )}
               </div>
             ))}
