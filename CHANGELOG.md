@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-19
+
+### Fixed
+
+- The version the site falls back to when the GitHub API does not answer at build time is now v1.15.1, not v0.8.0, so the badge and download links stay current even then.
+
 ## [0.1.0] - 2026-12-19
 
 ### Changed
