@@ -56,3 +56,38 @@ Winner: a + c. It says what works now and what is beta, then the rail and folder
 - No middleman: engine inside the desktop app (E). Replaces the false "local Whisper, data never leaves".
 - AI agents on your terms (D). Replaces "Agent-Native API", which said how it is built, not what you get.
 - Native app: Rust and Tauri, macOS, Windows, Linux, plus Android. "Maximum speed" cut as unmeasured.
+
+## Demo hint under the mockup (2026-12-19, vasya-landing-astro#5)
+
+Why: the demo now matches the app (agent column, search, three tabs), and the old hint promised a list of clicks
+("switch accounts, open the Work folder, write a message, leave channels in bulk") that read like a manual.
+The hint must promise only what works in the demo.
+
+Meanings, candidates:
+- A. The demo is live, not a picture: every control works. Chosen, implied by "Попробуйте".
+- B. The agent sees the open chat and drafts a reply. Chosen: the new thing in the app and the reason for the right column.
+- C. Several accounts in one window, switched on the left. Chosen: the main promise of the hero.
+- D. Voice messages arrive as text. Dropped here: the story in the mockup already shows it.
+- E. Bulk leave of channels. Dropped here: a power feature, found by the checklist icon.
+- F. Search across chats. Dropped: everyone expects search to work.
+- G. Data is invented, nothing is sent. Dropped: true but it is reassurance, not a reason to click.
+
+Variants (ru):
+1. Попробуйте: откройте любой чат, и агент справа предложит ответ. Аккаунты переключаются слева.
+2. Это живое демо: откройте чат, и агент справа напишет черновик ответа.
+3. Нажмите на чат слева: агент справа прочитает его и предложит ответ.
+4. Попробуйте: переключите аккаунт слева, найдите чат поиском, вставьте черновик агента и отправьте.
+5. Все кнопки работают: откройте чат, послушайте голосовое, вставьте ответ агента.
+6. Демо работает как приложение: аккаунты слева, поиск по чатам, агент справа.
+7. Кликайте смело: данные выдуманные, ничего никуда не уходит.
+8. Попробуйте: откройте чат и нажмите Вставить в панели агента.
+9. Каждая кнопка в демо работает. Начните с чата Артема.
+10. Попробуйте: поиск, папка Работа, голосовое, ответ агента и выход из каналов разом.
+11. Это не картинка: переключайте аккаунты, ищите чаты, отправляйте сообщения.
+
+Winner: 1. It gives one action (open a chat) and its visible result (the agent drafts a reply), then the second
+meaning (accounts on the left) in five words. 4 and 10 are checklists again. 2 and 3 skip the accounts.
+6 describes the layout instead of an action. 8 names a button the reader has not seen yet. 7 and 9 say nothing about the product.
+On narrow screens the agent opens from the strip on the right edge, so "справа" stays true.
+
+en: "Try it: open any chat and the agent on the right drafts a reply. Switch accounts on the left."

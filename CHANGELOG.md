@@ -2,6 +2,19 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-19
+
+### Changed
+
+- The demo under the hero now looks like the 1.x app at desktop width: the account rail with folders, the chat list with search, new-chat and select buttons and the All / Contacts / Favorites tabs, the chat, and the agent column on the right (Claude Code and Codex tabs, a "Sees" line, a terminal and a prompt). All data is invented.
+- Every control in the demo works. You can switch accounts and fold folders, search the list, switch tabs, open a chat, send a message and get a reply, play and record voice messages, attach a photo or a file, start a group or a channel, mute a chat, see its info or delete it, search inside the chat, show the QR code, change the settings (language, agent, transcription), and select chats to leave them in bulk.
+- The agent column reads the open chat and drafts a reply that you insert and send yourself. Below 1280 px the column folds into a slim rail and opens over the chat; on phones the list and the chat take turns.
+- The hint under the demo promises only what the demo does.
+
+### Fixed
+
+- Search in the demo did nothing; it now filters the chat list (suenot/vasyaapp#70).
+
 ## [0.1.1] - 2026-12-19
 
 ### Fixed

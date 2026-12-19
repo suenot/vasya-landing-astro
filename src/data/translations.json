@@ -64,9 +64,8 @@
     "mockupChatName": "Artem (Project Lead)",
     "mockupInputPlaceholder": "Write a message...",
     "filterContacts": "Contacts",
-    "filterChats": "Chats",
     "filterFavorites": "Favorites",
-    "searchPlaceholder": "Search chats...",
+    "searchPlaceholder": "Search",
     "vLogo": "V",
     "appName": "Vasyapp",
     "featureAgentTitle": "AI agents on your terms",
@@ -99,7 +98,12 @@
     "archPointTrText": "OpenRouter, Anthropic or any OpenAI-compatible provider. The original of every message, yours and theirs, is one click away.",
     "archPointMcpTitle": "Claude Code inside your chats",
     "archPointMcpText": "Add the server with one command. Scoped keys decide which accounts and actions an agent gets.",
-    "railWork": "Work"
+    "railWork": "Work",
+    "filterAll": "All",
+    "demoAgentSees": "Sees:",
+    "demoAgentAsk": "Ask the agent...",
+    "demoAgentTitle": "Agent",
+    "demoHint": "Try it: open any chat and the agent on the right drafts a reply. Switch accounts on the left."
   },
   "ru": {
     "navFeatures": "Возможности",
@@ -163,12 +167,11 @@
     "mockupReply": "Да, как тебе скорость работы с Whisper?",
     "mockupVoiceTranscription": "Слушай, локальная расшифровка работает просто пушка! Даже сложные термины распознает без ошибок. Давай завтра в 11 обсудим релиз?",
     "mockupFinalReply": "Круто! Согласен, давай в это время созвонимся.",
-    "mockupChatName": "Артем (Project Lead)",
-    "mockupInputPlaceholder": "Напишите сообщение...",
+    "mockupChatName": "Артем (тимлид)",
+    "mockupInputPlaceholder": "Написать сообщение...",
     "filterContacts": "Контакты",
-    "filterChats": "Чаты",
     "filterFavorites": "Избранное",
-    "searchPlaceholder": "Поиск чатов...",
+    "searchPlaceholder": "Поиск",
     "vLogo": "В",
     "appName": "Васяяп",
     "featureAgentTitle": "AI-агенты по вашим правилам",
@@ -201,6 +204,11 @@
     "archPointTrText": "OpenRouter, Anthropic или любой OpenAI-совместимый провайдер. Оригинал каждого сообщения, вашего и чужого, виден в один клик.",
     "archPointMcpTitle": "Claude Code внутри ваших чатов",
     "archPointMcpText": "Сервер подключается одной командой. Ключи с ограниченными правами решают, какие аккаунты и действия доступны агенту.",
-    "railWork": "Работа"
+    "railWork": "Работа",
+    "filterAll": "Все",
+    "demoAgentSees": "Видит:",
+    "demoAgentAsk": "Спросите агента...",
+    "demoAgentTitle": "Агент",
+    "demoHint": "Попробуйте: откройте любой чат, и агент справа предложит ответ. Аккаунты переключаются слева."
   }
 }
