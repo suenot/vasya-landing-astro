@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21
+
+### Fixed
+- The points headline said "Three messengers" while the Channels row shows four. It now says "Four channels" ("Четыре канала" in Russian).
+
 ## [0.3.0] - 2026-12-21
 
 ### Changed
