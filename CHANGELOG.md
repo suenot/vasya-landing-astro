@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
+### Changed
+- The Channels row of the architecture section shows WhatsApp as Live (was Beta) and adds Discord as Beta. The row is four columns wide, two on phones.
+- Copy that said WhatsApp is in beta now says Telegram and WhatsApp are live and Email and Discord are in beta: hero subtitle, feature text, footer, architecture subtitle, page description and terms, in English and Russian.
+
 ## [0.2.1] - 2026-12-19
 
 ### Fixed
