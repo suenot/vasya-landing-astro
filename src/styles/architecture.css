@@ -30,7 +30,7 @@
 }
 .archRow { display: grid; gap: 14px; }
 .archClients { grid-template-columns: repeat(4, 1fr); }
-.archChannels { grid-template-columns: repeat(3, 1fr); }
+.archChannels { grid-template-columns: repeat(4, 1fr); }
 .archNode {
   position: relative;
   display: flex;
@@ -118,7 +118,7 @@
 @media (max-width: 640px) {
   .arch { padding: 70px 0; }
   .archClients { grid-template-columns: repeat(2, 1fr); }
-  .archChannels { grid-template-columns: 1fr; }
+  .archChannels { grid-template-columns: repeat(2, 1fr); }
   .archPoints { grid-template-columns: 1fr; }
 }
 
