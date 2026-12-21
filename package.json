@@ -1,13 +1,14 @@
 {
   "name": "vasya_landing_astro",
   "type": "module",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "gen-og": "tsx scripts/gen-og.ts"
+    "gen-og": "tsx scripts/gen-og.ts",
+    "test": "bun test scripts"
   },
   "dependencies": {
     "tsx": "^4.21.0",

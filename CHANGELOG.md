@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
+### Added
+- **Drag and drop in the demo's account rail, as in the app.** Drag an account up or down to reorder it; drop it onto another loose account and the two make a new folder, which asks for its name at once; drop it on a folder to add it (a closed folder held under the pointer opens), or drag it out. Folders move as a whole and never nest. A line shows where an item lands, the account or folder that would take it lights up, and moved items glide into place (off with reduced motion). Right-click an account for New folder, Move to a folder and Remove from folder, or a folder for Folder settings (name and one of eight colours), Open or Close and Ungroup; on a touch screen, hold for the same menu. Alt+Up and Alt+Down move the focused item, Escape cancels a drag. The rules are a copy of the app's (`src/scripts/railLayout.ts`), checked with the app's own test cases (`npm test`). Nothing is stored: a reload brings the starting rail back.
+
+### Changed
+- The hint under the demo says how: "On the left, switch accounts or drag one onto another to make a folder." (Russian: "Слева переключайте аккаунты или перетащите один на другой, чтобы собрать их в папку."). Choice recorded in `docs/copy-notes-demo-rail.md`.
+- README describes this site instead of the Astro starter kit.
+
 ## [0.3.1] - 2026-12-21
 
 ### Fixed

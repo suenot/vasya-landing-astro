@@ -1,43 +1,39 @@
-# Astro Starter Kit: Minimal
+# vasya.app
 
-```sh
-npm create astro@latest -- --template minimal
-```
+The public site of [VasyaApp](https://github.com/suenot/vasyaapp), the messenger client for Telegram, WhatsApp, email and Discord: https://www.vasya.app. One page with an interactive demo of the app in the hero, the features, the channels, the architecture and the downloads, plus a changelog page, privacy and terms. English and Russian.
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Stack
 
-## 🚀 Project Structure
+- [Astro](https://astro.build) 5, static output (`astro.config.mjs`), with the React integration for a few components.
+- Plain TypeScript for the hero demo, no framework.
+- Deployed by Vercel from `master`.
 
-Inside of your Astro project, you'll see the following folders and files:
+## Layout
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+| Path | What |
+| --- | --- |
+| `src/pages/index.astro` | The page; its markup is also the demo's first paint and its no-JS version. |
+| `src/pages/changelog.astro`, `src/data/changelog.json` | The app's release notes page. |
+| `src/data/translations.json` | Every text of the site, `en` and `ru`; the page switches language in place. |
+| `src/scripts/demo.ts` | The interactive demo: invented chats, search, tabs, voice, attachments, chat menu, QR, settings, bulk leave, the agent column, and the account rail. |
+| `src/scripts/railLayout.ts` | Where the demo's accounts sit in the rail: a copy of the app's `src/store/railLayout.ts` rules (order, folders, drag and drop, keyboard moves). Keep it in step with the app. |
+| `src/scripts/railDrag.ts` | Drag and drop in the rail (pointer and touch, insertion line, spring-open folders, glide into place), the app's `railDrag.ts` without Solid. |
+| `src/scripts/motion.ts`, `src/styles/motion.css` | The hero story and scroll motion; off with reduced motion. |
+| `src/styles/` | Page, demo and section styles. |
+| `docs/copy-notes-*.md` | Why the texts say what they say: meanings, variants, the choice. |
+| `scripts/gen-og.ts` | Renders `public/og.png`. |
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+The demo stores nothing: a reload brings back the starting chats and rail.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Commands
 
-Any static assets, like images, can be placed in the `public/` directory.
+| Command | Action |
+| --- | --- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Dev server at `localhost:4321` |
+| `npm run build` | Build the site to `dist/` |
+| `npm run preview` | Serve the build locally |
+| `npm test` | Rail rules tests (`bun test scripts`, the app's own cases) |
+| `npm run gen-og` | Regenerate the Open Graph image |
 
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `npm install`             | Installs dependencies                            |
-| `npm run dev`             | Starts local dev server at `localhost:4321`      |
-| `npm run build`           | Build your production site to `./dist/`          |
-| `npm run preview`         | Preview your build locally, before deploying     |
-| `npm run astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `npm run astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Version and changes: `package.json` and [CHANGELOG.md](CHANGELOG.md).

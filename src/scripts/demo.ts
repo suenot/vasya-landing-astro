@@ -1,13 +1,19 @@
 /**
  * Interactive product demo on the hero mockup. The markup in index.astro is the
  * first paint and the no-JS version; this script makes every control in it act
- * like the app (vasyaapp 1.15): accounts and folders on the rail, search and
+ * like the app (vasyaapp 1.15): accounts and folders on the rail, arranged by
+ * drag and drop and the right-click menu as in vasyaapp 1.18, search and
  * tabs over the chat list, chats, sending text, voice and attachments, the chat
  * menu, in-chat search, QR and settings, bulk leave of channels, and the agent
  * column that reads the open chat and drafts a reply. Invented data only; the
  * only request is the agent accent colours from themes.marketmaker.cc. Texts
  * follow <html lang> (en/ru); static strings come from window.translations.
  */
+import {
+  applyDrop, FOLDER_COLORS, folderLabel, folderOf, newFolderWith, nudge, railKey, takeOutOfFolder, ungroup, updateFolder,
+  type FolderColor, type RailFolderEntry, type RailItem, type RailLayout,
+} from './railLayout';
+import { bump, createRailDrag, flip } from './railDrag';
 
 type Lang = 'en' | 'ru';
 type Kind = 'user' | 'group' | 'channel';
@@ -251,6 +257,9 @@ const T = {
     emptyNote: 'The chat is empty, there is nothing to reply to yet.', ownNote: 'This is your new chat, nobody else is in it yet.',
     noReply: 'This is an automated message, no reply needed.',
     canned: (a: string) => 'In the demo my answers are scripted. In the app ' + a + ' sees the open chat, answers questions about it and drafts replies. You always send.',
+    railNew: 'New folder', railMoveTo: (n: string) => 'Move to ' + n, railRemove: 'Remove from folder',
+    railSettings: 'Folder settings', railOpen: 'Open folder', railClose: 'Close folder', railUngroup: 'Ungroup',
+    railName: 'Folder name', railColor: 'Folder color',
   },
   ru: {
     all: 'Все', contacts: 'Контакты', favorites: 'Избранное', noChats: 'Чаты не найдены',
@@ -284,6 +293,9 @@ const T = {
     emptyNote: 'Чат пустой, отвечать пока не на что.', ownNote: 'Это ваш новый чат, в нем пока никого нет.',
     noReply: 'Это автоматическое письмо, ответ не нужен.',
     canned: (a: string) => 'В демо ответы заготовлены. В приложении ' + a + ' видит открытый чат, отвечает на вопросы о нем и пишет черновики. Отправляете всегда вы.',
+    railNew: 'Новая папка', railMoveTo: (n: string) => 'Переместить в папку ' + n, railRemove: 'Убрать из папки',
+    railSettings: 'Настройки папки', railOpen: 'Развернуть папку', railClose: 'Свернуть папку', railUngroup: 'Расформировать',
+    railName: 'Название папки', railColor: 'Цвет папки',
   },
 };
 
@@ -306,6 +318,13 @@ const IC = {
   send: svg('<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>', 20),
   search: svg('<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>', 16),
   x: svg('<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>', 16),
+  // Rail menu icons, as in vasyaapp's AccountSwitcher.
+  newFolder: svg('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2h7.4A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM12 11v6M9 14h6"/>', 16),
+  takeOut: svg('<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2h7.4A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5zM9 14h6"/>', 16),
+  pencil: svg('<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>', 16),
+  down: svg('<path d="M6 9l6 6 6-6"/>', 16),
+  up: svg('<path d="M18 15l-6-6-6 6"/>', 16),
+  ungroup: svg('<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', 16),
 };
 const BARS = [8, 14, 18, 12, 16, 20, 14, 10, 16, 18, 12, 8, 14, 16, 10, 12];
 
@@ -597,19 +616,256 @@ export function initDemo(): void {
     agentFollow();
   }
 
-  function renderRail() {
-    root!.querySelectorAll<HTMLElement>('.railAcc').forEach((b) => {
+  // ---- rail: accounts and folders, arranged as in the app ---------------------------
+  // The markup is the first paint; from here the rail is drawn from `layout` (railLayout.ts,
+  // a copy of the app's rules). Drag and drop, the right-click menu and Alt+Up/Down change the
+  // layout; moved items glide to their new places. Nothing is stored: a reload starts over.
+  const railList = $('.railList')!;
+  const railAdd = railList.querySelector<HTMLElement>('.railAdd')!;
+  const glyph = railList.querySelector('.railFolderPlain .railFolderTitle')?.innerHTML ?? '';
+  const accInfo = new Map<string, { kind: string; label: string; face: string; badge: string; color: string; letter: string }>();
+  railList.querySelectorAll<HTMLElement>('.railAcc').forEach((b) => {
+    const face = b.querySelector<HTMLElement>('.railFace')!;
+    accInfo.set(b.dataset.acc!, {
+      kind: b.dataset.kind!, label: b.getAttribute('aria-label') ?? '', face: face.outerHTML,
+      badge: b.querySelector('.railBadge')?.outerHTML ?? '', color: face.style.getPropertyValue('--c'), letter: face.textContent ?? '',
+    });
+  });
+  /** A folder's starting name is a translation key until the visitor renames it. */
+  const folderKey = new Map<string, string>();
+  let layout: RailLayout = Array.from(railList.children).flatMap((node): RailLayout => {
+    if (!(node instanceof HTMLElement)) return [];
+    if (node.classList.contains('railAcc')) return [{ kind: 'account', id: node.dataset.acc! }];
+    if (!node.classList.contains('railFolder')) return [];
+    const id = node.dataset.folder!;
+    const key = node.querySelector<HTMLElement>('.railFolderTitle[data-t]')?.dataset.t;
+    if (key) folderKey.set(id, key);
+    const accounts = Array.from(node.querySelectorAll<HTMLElement>('.railAcc')).map((b) => b.dataset.acc!);
+    return [{ kind: 'folder', id, name: '', color: 'blue', open: node.classList.contains('open'), accounts }];
+  });
+  const railIds = () => [...accInfo.keys()];
+  let folderSeq = 0;
+  const folderById = (id: string) => layout.find((e): e is RailFolderEntry => e.kind === 'folder' && e.id === id);
+  const folderName = (f: RailFolderEntry) => f.name.trim() || (folderKey.has(f.id) ? tr(folderKey.get(f.id)!) : '');
+  const folderText = (f: RailFolderEntry) => folderName(f) || folderLabel(f, (id) => accInfo.get(id)?.label ?? '');
+  const railEl = (key: string) => railList.querySelector<HTMLElement>('[data-rail-key="' + key + '"]');
+
+  function accButton(id: string, inFolder?: string) {
+    const a = accInfo.get(id)!;
+    const key = 'a:' + id;
+    return '<button class="railAcc" type="button" data-acc="' + id + '" data-kind="' + a.kind + '" data-rail-key="' + key + '" data-flip="' + key + '"'
+      + (inFolder ? ' data-in="' + inFolder + '"' : '') + ' aria-label="' + esc(a.label) + '" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">' + a.face + a.badge + '</button>';
+  }
+  function folderHtml(f: RailFolderEntry) {
+    const key = 'f:' + f.id;
+    const name = folderName(f);
+    const text = esc(folderText(f));
+    // A tile of up to four faces; with more, three and a count.
+    const faces = f.accounts.length > 4 ? f.accounts.slice(0, 3) : f.accounts;
+    const more = f.accounts.length - faces.length;
+    const minis = faces.map((id) => '<span class="railMini" style="--c: ' + accInfo.get(id)!.color + '">' + esc(accInfo.get(id)!.letter) + '</span>').join('')
+      + (more > 0 ? '<span class="railMini railMore">+' + more + '</span>' : '');
+    return '<div class="railFolder' + (f.open ? ' open' : '') + '" data-folder="' + f.id + '" data-rail-key="' + key + '" data-flip="' + key + '" data-color="' + f.color + '" role="group" aria-label="' + text + '">'
+      + '<button class="railFolderHead" type="button" data-rail-head="' + f.id + '" aria-expanded="' + f.open + '" aria-label="' + text + '" title="' + text + '" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown">'
+      + '<span class="railFolderGrid">' + minis + '</span><span class="railFolderTitle">' + (name ? esc(name) : glyph) + '</span></button>'
+      + (name ? '<span class="railFolderCaption">' + esc(name) + '</span>' : '')
+      + '<div class="railFolderBody"' + (f.open ? '' : ' inert') + '><div class="railFolderInner"><div class="railFolderList">'
+      + f.accounts.map((id) => accButton(id, f.id)).join('') + '</div></div></div></div>';
+  }
+  /** Draws the rail from the layout. */
+  function buildRail() {
+    railList.innerHTML = layout.map((e) => (e.kind === 'account' ? accButton(e.id) : folderHtml(e))).join('');
+    railList.appendChild(railAdd);
+    paintRail();
+  }
+  /** Redraws one folder in place (its name or colour changed). */
+  function refreshFolder(id: string) {
+    const f = folderById(id);
+    const node = railEl('f:' + id);
+    if (!f || !node) return;
+    node.outerHTML = folderHtml(f);
+    paintRail();
+  }
+  /** Marks the open account, and a closed folder that holds it. */
+  function paintRail() {
+    railList.querySelectorAll<HTMLElement>('.railAcc').forEach((b) => {
       const on = b.dataset.acc === acc;
       b.classList.toggle('active', on);
       b.setAttribute('aria-pressed', String(on));
     });
-    root!.querySelectorAll<HTMLElement>('.railFolder').forEach((f) => {
+    railList.querySelectorAll<HTMLElement>('.railFolder').forEach((f) => {
       const head = f.querySelector<HTMLElement>('.railFolderHead');
       const inside = f.querySelector<HTMLElement>('.railAcc.active');
       head?.classList.toggle('hasActive', !!inside && !f.classList.contains('open'));
       if (head && inside) head.style.setProperty('--ring', getComputedStyle(inside).getPropertyValue('--ring'));
     });
   }
+  /** Applies a layout change; moved items glide to their new places. */
+  function commit(change: (l: RailLayout, ids: string[]) => RailLayout, from?: { key: string; rect: DOMRect }) {
+    const next = change(layout, railIds());
+    if (next === layout && !from) return false;
+    flip(railList, () => { layout = next; buildRail(); }, from);
+    return next !== layout || !!from;
+  }
+  /** Opens or closes a folder in place, so its unfolding animates. */
+  function setOpen(id: string, open: boolean) {
+    layout = updateFolder(layout, id, { open });
+    const node = railEl('f:' + id);
+    if (!node) return;
+    node.classList.toggle('open', open);
+    node.querySelector('.railFolderHead')?.setAttribute('aria-expanded', String(open));
+    const body = node.querySelector<HTMLElement>('.railFolderBody');
+    if (body) body.inert = !open;
+    paintRail();
+  }
+
+  // Folder settings: name and colour, beside the rail.
+  const pop = el('div', 'railPop');
+  pop.hidden = true;
+  root.appendChild(pop);
+  pop.setAttribute('role', 'dialog');
+  let popFor: string | null = null;
+  function closePop() {
+    pop.hidden = true;
+    pop.innerHTML = '';
+    popFor = null;
+  }
+  function openSettings(id: string) {
+    closeMenu();
+    const f = folderById(id);
+    const head = railList.querySelector<HTMLElement>('[data-rail-head="' + id + '"]');
+    if (!f || !head) return;
+    const L = T[lang()];
+    pop.setAttribute('aria-label', L.railSettings);
+    pop.dataset.color = f.color;
+    const hint = folderLabel({ name: '', accounts: f.accounts }, (a) => accInfo.get(a)?.label ?? '') || L.railName;
+    pop.innerHTML = '<input class="railPopName" type="text" maxlength="64" autocomplete="off" spellcheck="false" aria-label="' + esc(L.railName) + '" placeholder="' + esc(hint) + '" value="' + esc(folderName(f)) + '" />'
+      + '<div class="railSwatches" role="radiogroup" aria-label="' + esc(L.railColor) + '">'
+      + FOLDER_COLORS.map((c, i) => '<button class="railSwatch" type="button" role="radio" data-color="' + c + '" aria-checked="' + (f.color === c) + '" aria-label="' + esc(L.railColor + ' ' + (i + 1)) + '"></button>').join('')
+      + '</div>';
+    pop.hidden = false;
+    popFor = id;
+    const R = root!.getBoundingClientRect();
+    const r = head.getBoundingClientRect();
+    const rail = head.closest('.rail')!.getBoundingClientRect();
+    pop.style.left = rail.right - R.left + 10 + 'px';
+    pop.style.top = Math.max(8, Math.min(r.top - R.top - 6, R.height - pop.offsetHeight - 8)) + 'px';
+    pop.querySelector<HTMLInputElement>('.railPopName')!.focus({ preventScroll: true });
+  }
+  pop.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (!popFor || !t.matches('.railPopName')) return;
+    folderKey.delete(popFor);
+    layout = updateFolder(layout, popFor, { name: t.value });
+    refreshFolder(popFor);
+  });
+  pop.addEventListener('click', (e) => {
+    const sw = (e.target as HTMLElement).closest<HTMLElement>('.railSwatch');
+    if (!sw || !popFor) return;
+    const color = sw.dataset.color as FolderColor;
+    layout = updateFolder(layout, popFor, { color });
+    pop.dataset.color = color;
+    pop.querySelectorAll('.railSwatch').forEach((b) => b.setAttribute('aria-checked', String(b === sw)));
+    refreshFolder(popFor);
+  });
+  pop.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); closePop(); }
+  });
+
+  // The right-click menu of an account or a folder.
+  let menuItem: RailItem | null = null;
+  function railMenu(item: RailItem, trigger: HTMLElement) {
+    closePop();
+    engage();
+    const L = T[lang()];
+    let items: Array<[string, string, string, boolean?]>;
+    if (item.kind === 'folder') {
+      const f = folderById(item.id);
+      if (!f) return;
+      items = [['rail-settings', IC.pencil, L.railSettings], ['rail-toggle', f.open ? IC.up : IC.down, f.open ? L.railClose : L.railOpen], ['rail-ungroup', IC.ungroup, L.railUngroup]];
+    } else {
+      const host = folderOf(layout, item.id);
+      const others = layout.filter((e): e is RailFolderEntry => e.kind === 'folder' && e.id !== host?.id);
+      items = [
+        ['rail-new', IC.newFolder, L.railNew],
+        ...others.map((f): [string, string, string] => ['rail-move:' + f.id, '<span class="railDot" data-color="' + f.color + '"></span>', L.railMoveTo(folderText(f))]),
+        ...(host ? [['rail-out', IC.takeOut, L.railRemove] as [string, string, string]] : []),
+      ];
+    }
+    menuItem = item;
+    openMenu(trigger, items, 'right');
+  }
+  function railAction(a: string) {
+    const item = menuItem;
+    closeMenu();
+    if (!item) return;
+    if (a === 'rail-new') {
+      const id = 'f' + ++folderSeq;
+      commit((l, ids) => newFolderWith(l, ids, item.id, id));
+      return openSettings(id);
+    }
+    if (a.startsWith('rail-move:')) {
+      const id = a.slice('rail-move:'.length);
+      commit((l, ids) => applyDrop(l, ids, item, { at: 'into', folder: id }, ''));
+      return bump(railList.querySelector('[data-rail-head="' + id + '"]'));
+    }
+    if (a === 'rail-out') return void commit((l, ids) => takeOutOfFolder(l, ids, item.id));
+    if (a === 'rail-settings') return openSettings(item.id);
+    if (a === 'rail-toggle') return setOpen(item.id, !folderById(item.id)?.open);
+    if (a === 'rail-ungroup') return void commit((l) => ungroup(l, item.id));
+  }
+
+  const drag = createRailDrag({
+    list: railList,
+    drop: (item, drop, from) => {
+      engage();
+      closeMenu();
+      closePop();
+      const id = 'f' + (folderSeq + 1);
+      const before = layout;
+      commit((l, ids) => applyDrop(l, ids, item, drop, id), { key: railKey(item), rect: from });
+      // A new folder asks for its name at once: "Work", "Home".
+      if (drop.at === 'merge' && layout !== before) {
+        folderSeq++;
+        openSettings(id);
+      }
+      if (drop.at === 'into') bump(railList.querySelector('[data-rail-head="' + drop.folder + '"]'));
+    },
+    open: (id) => setOpen(id, true),
+    menu: (item) => {
+      const node = railEl(railKey(item));
+      const trigger = item.kind === 'folder' ? node?.querySelector<HTMLElement>('[data-rail-head]') : node;
+      if (trigger) railMenu(item, trigger);
+    },
+  });
+  const railItemAt = (t: HTMLElement): [RailItem, HTMLElement] | null => {
+    const b = t.closest<HTMLElement>('.railAcc');
+    if (b && railList.contains(b)) return [{ kind: 'account', id: b.dataset.acc! }, b];
+    const head = t.closest<HTMLElement>('[data-rail-head]');
+    if (head && railList.contains(head)) return [{ kind: 'folder', id: head.dataset.railHead! }, head];
+    return null;
+  };
+  railList.addEventListener('pointerdown', (e) => {
+    const hit = railItemAt(e.target as HTMLElement);
+    if (hit) drag.press(e, hit[0], hit[1]);
+  });
+  railList.addEventListener('contextmenu', (e) => {
+    const hit = railItemAt(e.target as HTMLElement);
+    if (!hit) return;
+    e.preventDefault();
+    if (drag.dragging() || drag.busy()) return;
+    railMenu(hit[0], hit[1]);
+  });
+  railList.addEventListener('keydown', (e) => {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    const hit = railItemAt(e.target as HTMLElement);
+    if (!hit) return;
+    e.preventDefault();
+    const [item] = hit;
+    commit((l, ids) => nudge(l, ids, item, e.key === 'ArrowUp' ? -1 : 1));
+    const node = railEl(railKey(item));
+    (item.kind === 'folder' ? node?.querySelector<HTMLElement>('[data-rail-head]') : node)?.focus({ preventScroll: true });
+  });
 
   function resetView() {
     filter = 'all';
@@ -623,6 +879,7 @@ export function initDemo(): void {
     stopRec(false);
     closeMenu();
     closeModal();
+    closePop();
   }
 
   function switchAccount(id: AccId) {
@@ -636,18 +893,15 @@ export function initDemo(): void {
       resetView();
     }
     root!.classList.remove('mobileChat');
-    renderRail();
+    paintRail();
     renderAll();
     msgList!.scrollTop = msgList!.scrollHeight;
     agentFollow();
   }
 
   function toggleFolder(head: HTMLElement) {
-    const f = head.closest<HTMLElement>('.railFolder');
-    if (!f) return;
-    const open = f.classList.toggle('open');
-    head.setAttribute('aria-expanded', String(open));
-    renderRail();
+    const id = head.dataset.railHead;
+    if (id) setOpen(id, !folderById(id)?.open);
   }
 
   function toggle(id: string, shift: boolean) {
@@ -934,7 +1188,7 @@ export function initDemo(): void {
     chats = store.tg;
     openId = 'artem';
     resetView();
-    renderRail();
+    paintRail();
     renderAll();
     agentFollow();
   }
@@ -1152,6 +1406,7 @@ export function initDemo(): void {
   const badge = (k: AccKind) => root!.querySelector('.railAcc[data-kind="' + k + '"] .railBadge')?.innerHTML ?? '';
 
   function action(a: string, t: HTMLElement): void {
+    if (a.startsWith('rail-')) return railAction(a);
     const L = T[lang()];
     switch (a) {
       case 'exit': return setSelecting(false);
@@ -1197,6 +1452,7 @@ export function initDemo(): void {
   root.addEventListener('click', (e) => {
     const t = e.target as HTMLElement;
     if (menuFor && !t.closest('.demoMenu') && !menuFor.contains(t)) closeMenu();
+    if (popFor && !t.closest('.railPop')) closePop();
     if (t === overlay && !busy) return closeModal();
     const act = t.closest<HTMLElement>('[data-a]');
     if (act && act.dataset.a !== 'set-transcribe') {
@@ -1212,6 +1468,8 @@ export function initDemo(): void {
     if (accBtn) return switchAccount(accBtn.dataset.acc as AccId);
     const folderHead = t.closest<HTMLElement>('.railFolderHead');
     if (folderHead) return toggleFolder(folderHead);
+    const caption = t.closest<HTMLElement>('.railFolderCaption');
+    if (caption) return setOpen(caption.closest<HTMLElement>('.railFolder')!.dataset.folder!, true);
     const f = t.closest<HTMLElement>('.demoFilter');
     if (f) { engage(); filter = f.dataset.f as typeof filter; renderFilters(); return renderSel(); }
     const row = t.closest<HTMLElement>('.demoChat');
@@ -1235,6 +1493,7 @@ export function initDemo(): void {
   root.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     if (e.key === 'Escape') {
+      if (popFor) { const id = popFor; closePop(); return railList.querySelector<HTMLElement>('[data-rail-head="' + id + '"]')?.focus({ preventScroll: true }); }
       if (!menu.hidden) { const f = menuFor; closeMenu(); return f?.focus({ preventScroll: true }); }
       if (!overlay.hidden && !busy) return closeModal();
       if (rec) return stopRec(false);
@@ -1256,10 +1515,14 @@ export function initDemo(): void {
   });
   document.addEventListener('click', (e) => {
     if (menuFor && !root.contains(e.target as Node)) closeMenu();
+    // A menu item that opened the settings is already gone from the page: not a click outside.
+    if (popFor && (e.target as Node).isConnected && !root.contains(e.target as Node)) closePop();
   });
 
   // Follow the page language switcher.
   new MutationObserver(() => {
+    closePop();
+    buildRail();
     renderAll();
     if (modalKind === 'settings') showSettings();
     else if (modalKind === 'qr') showQr();
@@ -1270,7 +1533,7 @@ export function initDemo(): void {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
   // First paint keeps the story animation; the sidebar and header are live at once.
-  renderRail();
+  buildRail();
   renderFilters();
   renderList();
   renderHeader();

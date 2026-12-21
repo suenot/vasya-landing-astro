@@ -429,6 +429,137 @@
   justify-content: center;
 }
 
+/* Folder colours, as in the app: the tile, its tint, the menu dot, the swatches. */
+:is(.railFolder, .railDot, .railSwatch, .railPop) { --folder: #0a84ff; }
+:is(.railFolder, .railDot, .railSwatch, .railPop)[data-color="gray"] { --folder: #8e8e93; }
+:is(.railFolder, .railDot, .railSwatch, .railPop)[data-color="green"] { --folder: #30d158; }
+:is(.railFolder, .railDot, .railSwatch, .railPop)[data-color="yellow"] { --folder: #ffcc00; }
+:is(.railFolder, .railDot, .railSwatch, .railPop)[data-color="orange"] { --folder: #ff9f0a; }
+:is(.railFolder, .railDot, .railSwatch, .railPop)[data-color="red"] { --folder: #ff453a; }
+:is(.railFolder, .railDot, .railSwatch, .railPop)[data-color="pink"] { --folder: #ff375f; }
+:is(.railFolder, .railDot, .railSwatch, .railPop)[data-color="purple"] { --folder: #bf5af2; }
+.railMore {
+  background: color-mix(in srgb, var(--folder) 55%, var(--rail-bg));
+  font-size: 7.5px;
+}
+.railFolderCaption { cursor: pointer; }
+
+/* Drag and drop: press and move an account or a folder (on touch, hold first). The item stays
+   as a faint placeholder, a lifted copy follows the pointer, a line marks where it lands, an
+   account under it shrinks into the outline of the folder they will make, a folder under it
+   swells to take it. */
+.railAcc,
+.railFolderHead {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+.railFace { transition: border-radius 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease; }
+.railFolderHead { transition: height 0.28s cubic-bezier(0.2, 0.9, 0.25, 1), background-color 0.2s, transform 0.18s ease, box-shadow 0.18s ease; }
+.dragSource { opacity: 0.25; }
+.railGhost {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  margin: 0 !important;
+  z-index: 3000;
+  pointer-events: none;
+  scale: 1.08;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
+  will-change: translate;
+}
+.railGhost.railAcc .railFace { border-radius: 14px; }
+html.railDragging,
+html.railDragging * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+.railDropLine {
+  position: fixed;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent-color);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--bg-primary) 72%, #000);
+  pointer-events: none;
+  z-index: 3001;
+}
+.railDropLine[hidden] { display: none; }
+.railAcc.dropMerge .railFace {
+  border-radius: 14px;
+  transform: scale(0.82);
+}
+.railAcc.dropMerge::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  z-index: -1;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent-color) 26%, transparent);
+  box-shadow: 0 0 0 2px var(--accent-color);
+}
+.railFolder.dropInto .railFolderHead {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 2px var(--folder);
+  background: color-mix(in srgb, var(--folder) 40%, var(--rail-bg));
+}
+
+/* Folder settings: name and colour, beside the rail. */
+.railPop {
+  position: absolute;
+  z-index: 41;
+  width: 232px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--line, var(--border-color));
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+}
+.railPop[hidden] { display: none; }
+.railPopName {
+  height: 34px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 8px;
+  outline: none;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 14px;
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--folder) 70%, transparent);
+}
+.railPopName::placeholder { color: var(--text-tertiary); }
+.railSwatches {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 4px;
+}
+.railSwatch {
+  aspect-ratio: 1;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--folder);
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.railSwatch:hover { transform: scale(1.12); }
+.railSwatch[aria-checked="true"] { box-shadow: 0 0 0 2px var(--bg-secondary), 0 0 0 4px var(--folder); }
+.railSwatch:focus-visible { outline: 2px solid var(--accent-color); outline-offset: 3px; }
+.railDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin: 0 4px;
+  border-radius: 3px;
+  background: var(--folder);
+}
+@media (prefers-reduced-motion: reduce) {
+  .railFace, .railFolderHead, .railSwatch { transition: none; }
+}
+
 /* Sidebar Search Mock */
 .sidebarActions {
   display: flex;
