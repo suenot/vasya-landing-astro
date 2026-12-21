@@ -120,29 +120,14 @@ const ICON = {
             <div class="appMockup mobileChat">
               <nav class="rail" aria-label="Accounts">
                 <div class="railList">
-                  <div class="railFolder railFolderPlain open" data-folder="all">
-                    <button class="railFolderHead" aria-expanded="true" aria-label="Folder: personal accounts">
-                      <span class="railFolderGrid">
-                        <span class="railMini" style="--c: #e17076">A</span>
-                        <span class="railMini" style="--c: #3fb37f">A</span>
-                      </span>
-                      <span class="railFolderTitle"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6" /></svg></span>
-                    </button>
-                    <div class="railFolderBody">
-                      <div class="railFolderInner">
-                        <div class="railFolderList">
-                          <button class="railAcc active" data-acc="tg" data-kind="telegram" aria-label="Telegram, personal">
-                            <span class="railFace" style="--c: #e17076">A</span>
-                            <span class="railBadge" set:html={ICON.telegram} />
-                          </button>
-                          <button class="railAcc" data-acc="wa" data-kind="whatsapp" aria-label="WhatsApp, personal">
-                            <span class="railFace" style="--c: #3fb37f">A</span>
-                            <span class="railBadge" set:html={ICON.whatsapp} />
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <button class="railAcc active" data-acc="tg" data-kind="telegram" aria-label="Telegram, personal">
+                    <span class="railFace" style="--c: #e17076">A</span>
+                    <span class="railBadge" set:html={ICON.telegram} />
+                  </button>
+                  <button class="railAcc" data-acc="wa" data-kind="whatsapp" aria-label="WhatsApp, personal">
+                    <span class="railFace" style="--c: #3fb37f">A</span>
+                    <span class="railBadge" set:html={ICON.whatsapp} />
+                  </button>
                   <div class="railFolder" data-folder="work">
                     <button class="railFolderHead" aria-expanded="false" aria-label="Folder: Work">
                       <span class="railFolderGrid">

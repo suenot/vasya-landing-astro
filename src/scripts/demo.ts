@@ -622,7 +622,8 @@ export function initDemo(): void {
   // layout; moved items glide to their new places. Nothing is stored: a reload starts over.
   const railList = $('.railList')!;
   const railAdd = railList.querySelector<HTMLElement>('.railAdd')!;
-  const glyph = railList.querySelector('.railFolderPlain .railFolderTitle')?.innerHTML ?? '';
+  // What an open folder without a name shows on its head.
+  const glyph = '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6" /></svg>';
   const accInfo = new Map<string, { kind: string; label: string; face: string; badge: string; color: string; letter: string }>();
   railList.querySelectorAll<HTMLElement>('.railAcc').forEach((b) => {
     const face = b.querySelector<HTMLElement>('.railFace')!;
