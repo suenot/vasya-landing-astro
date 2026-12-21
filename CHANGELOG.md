@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
+### Fixed
+- **Accounts can be combined into a folder in the demo right away.** All four accounts started inside folders, and folders never nest, so dropping one account onto another only reordered them. Telegram and WhatsApp now start loose in the rail, next to the Work folder: drop one onto the other and they make a folder.
+
 ## [0.4.0] - 2026-12-21
 
 ### Added
