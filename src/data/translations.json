@@ -105,7 +105,7 @@
     "demoAgentSees": "Sees:",
     "demoAgentAsk": "Ask the agent...",
     "demoAgentTitle": "Agent",
-    "demoHint": "Try it: open any chat and the agent on the right drafts a reply. Switch accounts on the left."
+    "demoHint": "Try it: open any chat and the agent on the right drafts a reply. On the left, switch accounts or drag one onto another to make a folder."
   },
   "ru": {
     "navFeatures": "Возможности",
@@ -213,6 +213,6 @@
     "demoAgentSees": "Видит:",
     "demoAgentAsk": "Спросите агента...",
     "demoAgentTitle": "Агент",
-    "demoHint": "Попробуйте: откройте любой чат, и агент справа предложит ответ. Аккаунты переключаются слева."
+    "demoHint": "Попробуйте: откройте любой чат, и агент справа предложит ответ. Слева переключайте аккаунты или перетащите один на другой, чтобы собрать их в папку."
   }
 }
