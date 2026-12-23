@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-23
+
+### Added
+- **LinkedIn on the site, in beta.** It is the fifth channel in the architecture section, and a new card says what to know before signing in: web version only, unofficial, and LinkedIn can restrict the account. The hero subtitle, feature text, footer, page description and terms name it too, in English and Russian. Choice recorded in `docs/copy-notes-linkedin.md`.
+
+### Changed
+- The channels row is five columns wide, and the cards under it stand two by two.
+
 ## [0.4.1] - 2026-12-22
 
 ### Fixed
