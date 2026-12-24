@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-24
+
+### Added
+- **Instagram on the site, in beta.** It is the seventh channel in the architecture section and joins LinkedIn and X in their card, because all three work the same way: sign in on the network's own page, web version only, unofficial, and the network can restrict the account. The hero subtitle, feature text, footer, page description and terms name it too, in English and Russian. Choice recorded in `docs/copy-notes-instagram.md`.
+
+### Changed
+- The channels row is seven columns wide, and four on screens up to 960 px, where the names no longer fit in one row.
+
 ## [0.6.0] - 2026-12-24
 
 ### Added
