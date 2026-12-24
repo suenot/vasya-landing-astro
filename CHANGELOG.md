@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-24
+
+### Added
+- **YouTube comments on the site, in beta.** YouTube is the eleventh channel in the architecture section. The social inbox card says what is different about it: these are public comments, not messages, and Vasya keeps them in a list of their own. The page description and terms name them too, in English and Russian. Choice recorded in `docs/copy-notes-youtube.md`.
+
+### Changed
+- The channels stand in rows of four, four and three, in line with the clients above; on phones in two columns, as before.
+
 ## [0.10.0] - 2026-12-24
 
 ### Added

@@ -30,7 +30,10 @@
 }
 .archRow { display: grid; gap: 14px; }
 .archClients { grid-template-columns: repeat(4, 1fr); }
-.archChannels { grid-template-columns: repeat(5, 1fr); }
+/* Eleven channels: 4 + 4 + 3 under the four clients, the last three centred. */
+.archChannels { grid-template-columns: repeat(8, 1fr); }
+.archChannels .archNode { grid-column: span 2; }
+.archChannels .archNode:nth-child(9) { grid-column: 2 / span 2; }
 .archNode {
   position: relative;
   display: flex;
@@ -119,6 +122,8 @@
   .arch { padding: 70px 0; }
   .archClients { grid-template-columns: repeat(2, 1fr); }
   .archChannels { grid-template-columns: repeat(2, 1fr); }
+  .archChannels .archNode,
+  .archChannels .archNode:nth-child(9) { grid-column: auto; }
   .archChannels .archNode:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .archPoints { grid-template-columns: 1fr; }
 }
