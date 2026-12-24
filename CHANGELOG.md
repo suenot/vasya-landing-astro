@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-24
+
+### Added
+- **Threads on the site, in beta.** It is the tenth channel in the architecture section and joins LinkedIn, X, Instagram, Pinterest and TikTok in their card, because all six work the same way: sign in on the network's own page, web version only, unofficial, and the network can restrict the account. The page description and terms name it too, in English and Russian. Choice recorded in `docs/copy-notes-threads.md`.
+
+### Changed
+- The channels stand in two rows of five; on phones in two columns, as before.
+
 ## [0.9.0] - 2026-12-24
 
 ### Added

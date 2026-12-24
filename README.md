@@ -1,6 +1,6 @@
 # vasya.app
 
-The public site of [VasyaApp](https://github.com/suenot/vasyaapp), the messenger client for Telegram, WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest and TikTok: https://www.vasya.app. One page with an interactive demo of the app in the hero, the features, the channels, the architecture and the downloads, plus a changelog page, privacy and terms. English and Russian.
+The public site of [VasyaApp](https://github.com/suenot/vasyaapp), the messenger client for Telegram, WhatsApp, email, Discord, LinkedIn, X, Instagram, Pinterest, TikTok and Threads: https://www.vasya.app. One page with an interactive demo of the app in the hero, the features, the channels, the architecture and the downloads, plus a changelog page, privacy and terms. English and Russian.
 
 ## Stack
 
