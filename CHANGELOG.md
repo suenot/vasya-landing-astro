@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-24
+
+### Fixed
+- **Download links stay current when the GitHub API refuses the build.** The site then showed v1.15.1 and offered its files, although newer releases were out. The version now comes from GitHub's "latest release" page in that case, and a build that cannot learn the version stops instead of publishing old links.
+
 ## [0.11.0] - 2026-12-24
 
 ### Added

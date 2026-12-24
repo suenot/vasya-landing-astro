@@ -15,7 +15,7 @@ import { getLatest, pickAsset } from '../lib/releases';
 const t = translations.en;
 
 // Version + download links come from the latest GitHub release at build time;
-// if GitHub is unreachable we fall back to the pinned constants.
+// only a local build without GitHub takes the pinned constants.
 const latest = await getLatest();
 const VERSION_NUM = latest?.version ?? APP_VERSION_NUM;
 const RELEASE = latest ? `https://github.com/suenot/vasyaapp/releases/download/${latest.tag}` : RELEASE_URL;
