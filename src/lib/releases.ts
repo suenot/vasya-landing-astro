@@ -3,10 +3,15 @@
 // Pulls the latest release (version + downloadable assets) and the full release
 // list (for the changelog) from the GitHub API while Astro builds the static
 // site, so the version, download links, and changelog always track the repo's
-// real releases. Falls back to `constants.ts` if GitHub is unreachable.
+// real releases. The API allows few anonymous requests per address and a build
+// server shares its address, so when it refuses, the latest version comes from
+// GitHub's own "latest release" page. If that fails too, a CI build stops (the
+// site stays as it was, with its working links) and a local one takes
+// `constants.ts`.
 
 const REPO = 'suenot/vasyaapp';
 const API = `https://api.github.com/repos/${REPO}/releases`;
+const LATEST_PAGE = `https://github.com/${REPO}/releases/latest`;
 const APP_CHANGELOG = 'https://raw.githubusercontent.com/suenot/vasyaapp/master/CHANGELOG.md';
 
 interface AppChangelogEntry {
@@ -35,6 +40,7 @@ async function fetchReleases(): Promise<ReleaseInfo[] | null> {
   if (cache !== undefined) return cache;
   try {
     const res = await fetch(`${API}?per_page=30`, {
+      signal: AbortSignal.timeout(15_000),
       headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'vasya-landing' },
     });
     if (!res.ok) throw new Error(`GitHub API ${res.status}`);
@@ -50,7 +56,7 @@ async function fetchReleases(): Promise<ReleaseInfo[] | null> {
         assets: (r.assets || []).map((a: any) => ({ name: a.name, url: a.browser_download_url })),
       }));
   } catch (e) {
-    console.warn('[releases] GitHub fetch failed, using static fallback:', (e as Error).message);
+    console.warn('[releases] GitHub API failed:', (e as Error).message);
     cache = null;
   }
   return cache;
@@ -78,10 +84,34 @@ export async function getAppChangelog(): Promise<AppChangelogEntry[]> {
   }
 }
 
+/** The release that GitHub's "latest release" page redirects to. It names no files, so `assets` is empty. */
+async function latestFromPage(): Promise<ReleaseInfo | null> {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const res = await fetch(LATEST_PAGE, { redirect: 'manual', signal: AbortSignal.timeout(15_000) });
+      const htmlUrl = res.headers.get('location') ?? '';
+      const tag = htmlUrl.match(/\/releases\/tag\/(v\d+\.\d+\.\d+)$/)?.[1];
+      if (!tag) throw new Error(`no version in the answer ${res.status}`);
+      return { version: tag.slice(1), tag, htmlUrl, date: '', body: '', assets: [] };
+    } catch (e) {
+      console.warn(`[releases] GitHub page failed (${attempt} of 3):`, (e as Error).message);
+    }
+  }
+  return null;
+}
+
+let latest: Promise<ReleaseInfo | null> | undefined;
+
+async function findLatest(): Promise<ReleaseInfo | null> {
+  const found = (await fetchReleases())?.[0] ?? (await latestFromPage());
+  if (!found && process.env.CI) throw new Error('The latest release is unknown; publishing would put old download links on the site.');
+  return found;
+}
+
 /** Newest non-draft release (GitHub returns them newest-first). */
-export async function getLatest(): Promise<ReleaseInfo | null> {
-  const all = await fetchReleases();
-  return all && all.length ? all[0] : null;
+export function getLatest(): Promise<ReleaseInfo | null> {
+  latest ??= findLatest();
+  return latest;
 }
 
 /** First asset whose filename matches `re`, else undefined. */

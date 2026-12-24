@@ -33,7 +33,9 @@ The demo stores nothing: a reload brings back the starting chats and rail.
 | `npm run dev` | Dev server at `localhost:4321` |
 | `npm run build` | Build the site to `dist/` |
 | `npm run preview` | Serve the build locally |
-| `npm test` | Rail rules tests (`bun test scripts`, the app's own cases) |
+| `npm test` | Tests of the rail rules (the app's own cases) and of finding the latest release (`bun test scripts`) |
 | `npm run gen-og` | Regenerate the Open Graph image |
+
+The app's version and download links are read at build time: from the GitHub API, or from GitHub's "latest release" page when the API refuses. A CI build that gets neither fails, so the published site keeps its working links.
 
 Version and changes: `package.json` and [CHANGELOG.md](CHANGELOG.md).
