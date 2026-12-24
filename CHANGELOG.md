@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+### Added
+- **X on the site, in beta.** It is the sixth channel in the architecture section and shares the LinkedIn card, because both work the same way: sign in on the network's own page, web version only, unofficial, and the network can restrict the account. The hero subtitle, feature text, footer, page description and terms name it too, in English and Russian. Choice recorded in `docs/copy-notes-x.md`.
+
 ## [0.5.0] - 2026-12-23
 
 ### Added
