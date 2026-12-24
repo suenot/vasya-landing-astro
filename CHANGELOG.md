@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-24
+
+### Added
+- **Facebook on the site, in beta.** It is the twelfth channel in the architecture section and joins the other social networks in their card, because the conditions are the same: sign in on the network's own page, web version only, unofficial, and the network can restrict the account. The page description and terms name it too, in English and Russian. Choice recorded in `docs/copy-notes-facebook.md`.
+
+### Changed
+- The channels stand in three full rows of four; on phones in two columns, as before.
+
 ## [0.11.1] - 2026-12-24
 
 ### Fixed
