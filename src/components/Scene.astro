@@ -199,11 +199,16 @@ const bars = [10, 22, 14, 30, 18, 12, 26, 16, 34, 20, 12, 24, 14, 18];
 
   {name === 'ios' && (
     <svg viewBox="0 0 300 180">
-      <rect x="112" y="12" width="76" height="156" rx="16" class="device" />
-      <rect x="136" y="18" width="28" height="6" rx="3" class="lineBase soft" />
-      <rect x="122" y="34" width="56" height="94" rx="5" class="screen" />
-      <circle cx="150" cy="81" r="14" class="soonRing" />
-      <circle cx="150" cy="81" r="5" class="fillAccent soonDot" />
+      <rect x="34" y="36" width="138" height="96" rx="10" class="device" />
+      <circle cx="48" cy="50" r="3" class="dotA" /><circle cx="59" cy="50" r="3" class="dotB" /><circle cx="70" cy="50" r="3" class="dotC" />
+      <path d="M48 70 l7 6 l-7 6" class="stroke" style="stroke: var(--accent-color)" />
+      <rect x="62" y="73" width="84" height="6" rx="3" class="lineBase soft" />
+      <rect x="48" y="92" width="98" height="6" rx="3" class="lineBase soft" />
+      <rect x="48" y="108" width="62" height="6" rx="3" class="lineBase soft" />
+      <rect x="196" y="14" width="74" height="152" rx="16" class="device" />
+      <rect x="219" y="20" width="28" height="6" rx="3" class="lineBase soft" />
+      <rect x="205" y="34" width="56" height="118" rx="8" class="screen" />
+      <g class="arrow"><circle cx="233" cy="90" r="14" class="fillAccent" /><path d="M233 83 v12 m-5 -5 l5 6 l5 -6" class="stroke" /></g>
     </svg>
   )}
 
