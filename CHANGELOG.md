@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-27
+
+### Added
+- **The iOS card offers a way to install the app** instead of "Coming Soon": a button copies a ready prompt for Claude Code, which builds Vasyapp from source on the reader's Mac and installs it on their iPhone. The prompt can be read on the card, in English and Russian, and a second button opens the guide for those who build it themselves. The card says that the app has been checked in the simulator only. Choice recorded in `docs/copy-notes-ios.md`.
+- On an iPhone or iPad the iOS card is highlighted. Before, the site took an iPhone for a Mac.
+
+### Removed
+- Four files in `src/fonts` that were web pages saved under font names. Nothing used them.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added

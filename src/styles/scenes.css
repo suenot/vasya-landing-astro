@@ -69,7 +69,6 @@
 /* downloads */
 .sc-android .fill.fast, .sc-android .fill { transform-origin: left center; fill: var(--accent-color); scale: 0.7 1; }
 .sc-windows .panes rect { fill: var(--accent-color); opacity: 0.85; }
-.sc-ios .soonRing { fill: none; stroke: var(--accent-color); stroke-width: 2; opacity: 0.6; }
 .sc-web .globeRing { fill: none; stroke: var(--accent-color); stroke-width: 2; opacity: 0.8; }
 
 /* terminals (agent API, linux) */
@@ -215,8 +214,6 @@
   @keyframes sc-pane { 0%, 100% { opacity: 0.85; } 50% { opacity: 0.35; } }
   .sc-android .fill { animation: sc-load 3.4s ease-in-out infinite; }
   @keyframes sc-load { 0% { scale: 0 1; } 70%, 90% { scale: 1 1; } 100% { scale: 0 1; } }
-  .sc-ios .soonRing { animation: sc-ring 2.4s ease-out infinite; }
-  .sc-ios .soonDot { animation: sc-blink 2.4s ease-in-out infinite; }
   .sc-web .globeRing.m1 { animation: sc-spin 4s ease-in-out infinite alternate; }
   @keyframes sc-spin { from { scale: 1 1; } to { scale: 0.15 1; } }
 }

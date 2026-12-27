@@ -61,7 +61,12 @@ const downloads = [
     id: 'ios',
     scene: 'ios',
     labelKey: 'downloadForIos',
-    comingSoon: true,
+    noteKey: 'iosNote',
+    // Built from source. The same prompt is in docs/ios.md of vasyaapp: change both together.
+    promptKey: 'iosPrompt',
+    variants: [
+      { labelKey: 'iosGuide', ext: '', href: 'https://github.com/suenot/vasyaapp/blob/master/docs/ios.md', guide: true },
+    ],
   },
   {
     // No hosted service: the web version runs on the visitor's own Mac (vasya-workspace deploy/local).
@@ -354,21 +359,25 @@ const ICON = {
           <div class="downloadGrid">
             {downloads.map((dl) => (
               <div
-                class={`downloadCard ${dl.comingSoon ? 'downloadCardComingSoon' : ''}`}
+                class="downloadCard"
                 data-platform={dl.id}
               >
-                {dl.comingSoon && (
-                  <div class="comingSoonBadge" data-t="comingSoon">{t.comingSoon}</div>
-                )}
-                {!dl.comingSoon && dl.id !== 'web' && (
+                {dl.id !== 'web' && dl.id !== 'ios' && (
                   <div class="recBadge" data-t="recommendedForYou">{t.recommendedForYou}</div>
                 )}
                 <div class="downloadCardImage">
                   <Scene name={dl.scene} />
                 </div>
                 <h3 class="downloadCardTitle" data-t={dl.labelKey}>{t[dl.labelKey as keyof typeof t]}</h3>
-                {!dl.comingSoon && dl.variants && (
+                {dl.variants && (
                   <div class="downloadVariants">
+                    {'promptKey' in dl && dl.promptKey && (
+                      <button type="button" class="downloadBtn copyPrompt" aria-live="polite">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15H4a1 1 0 01-1-1V4a1 1 0 011-1h10a1 1 0 011 1v1" /></svg>
+                        <span class="copyLabel" data-t="iosCopyPrompt">{t.iosCopyPrompt}</span>
+                        <span class="copyDone" data-t="iosCopied">{t.iosCopied}</span>
+                      </button>
+                    )}
                     {dl.variants.map((v) => (
                       'guide' in v && v.guide ? (
                         <a href={v.href} class="downloadBtn" target="_blank" rel="noopener noreferrer">
@@ -386,6 +395,12 @@ const ICON = {
                 )}
                 {'noteKey' in dl && dl.noteKey && (
                   <p class="downloadNote" data-t={dl.noteKey}>{t[dl.noteKey as keyof typeof t]}</p>
+                )}
+                {'promptKey' in dl && dl.promptKey && (
+                  <details class="promptDetails">
+                    <summary data-t="iosShowPrompt">{t.iosShowPrompt}</summary>
+                    <pre class="promptText" tabindex="0" data-t={dl.promptKey}>{t[dl.promptKey as keyof typeof t]}</pre>
+                  </details>
                 )}
               </div>
             ))}
@@ -409,6 +424,8 @@ const ICON = {
 <script>
   import { initMotion } from '../scripts/motion';
   import { initDemo } from '../scripts/demo';
+  import { initCopyPrompt } from '../scripts/copyPrompt';
   initMotion();
   initDemo();
+  initCopyPrompt();
 </script>

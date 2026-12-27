@@ -98,6 +98,7 @@ const ogImageURL = new URL('/og.png', Astro.site);
 				const ua = navigator.userAgent.toLowerCase();
 				let os = 'web';
 				if (/android/.test(ua)) os = 'android';
+				else if (/iphone|ipad|ipod/.test(ua)) os = 'ios'; // says "like Mac OS X" too
 				else if (/mac/.test(ua)) os = 'mac';
 				else if (/win/.test(ua)) os = 'windows';
 				else if (/linux/.test(ua)) os = 'linux';
