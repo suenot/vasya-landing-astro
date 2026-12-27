@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-27
+
+### Added
+- The card about social networks says that posts to X, Instagram and TikTok can be published from the app (vasyaapp 1.34.0). Choice recorded in `docs/copy-notes-posts.md`.
+
 ## [0.13.0] - 2026-12-27
 
 ### Added
